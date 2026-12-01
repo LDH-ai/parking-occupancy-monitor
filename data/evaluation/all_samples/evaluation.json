@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "videos": [
+    {
+      "video_id": "shared_carpark",
+      "view_id": "shared_carpark",
+      "path": "../videos/sample_1.mp4",
+      "roi": "../../../configs/roi.shared_carpark.final.json"
+    },
+    {
+      "video_id": "school_sample_2",
+      "view_id": "school_sample_2",
+      "path": "../videos/sample_2.mp4",
+      "roi": "../roi/sample_2_roi.json",
+      "roi_keyframes": "../roi/sample_2_keyframes_roi.csv"
+    },
+    {
+      "video_id": "olgarose_lot_1",
+      "view_id": "olgarose_lot_1",
+      "path": "../videos/sample_3.mp4",
+      "roi": "../roi/sample_3_roi.json"
+    },
+    {
+      "video_id": "olgarose_lot_2",
+      "view_id": "olgarose_lot_2",
+      "path": "../videos/sample_4.mp4",
+      "roi": "../roi/sample_4_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0002",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_5.avi",
+      "roi": "../roi/sample_5_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0003",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_6.avi",
+      "roi": "../roi/sample_6_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0014",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_7.avi",
+      "roi": "../roi/sample_7_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0018",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_8.avi",
+      "roi": "../roi/sample_8_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0020",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_9.avi",
+      "roi": "../roi/sample_9_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0021",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_10.avi",
+      "roi": "../roi/sample_10_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0047",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_11.avi",
+      "roi": "../roi/sample_11_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0048",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_12.avi",
+      "roi": "../roi/sample_12_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0051",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_13.avi",
+      "roi": "../roi/sample_13_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0055",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_14.avi",
+      "roi": "../roi/sample_14_roi.json"
+    },
+    {
+      "video_id": "ufpa_0319_s0061",
+      "view_id": "ufpa_2020_0319",
+      "path": "../videos/sample_15.avi",
+      "roi": "../roi/sample_15_roi.json"
+    },
+    {
+      "video_id": "ufpa_0320_s0002",
+      "view_id": "ufpa_2020_0320",
+      "path": "../videos/sample_16.avi",
+      "roi": "../roi/sample_16_roi.json"
+    },
+    {
+      "video_id": "ufpa_0320_s0003",
+      "view_id": "ufpa_2020_0320",
+      "path": "../videos/sample_17.avi",
+      "roi": "../roi/sample_17_roi.json"
+    },
+    {
+      "video_id": "ufpa_0320_s0005",
+      "view_id": "ufpa_2020_0320",
+      "path": "../videos/sample_18.avi",
+      "roi": "../roi/sample_18_roi.json"
+    },
+    {
+      "video_id": "ufpa_0320_s0008",
+      "view_id": "ufpa_2020_0320",
+      "path": "../videos/sample_19.avi",
+      "roi": "../roi/sample_19_roi.json"
+    },
+    {
+      "video_id": "ufpa_0320_s0009",
+      "view_id": "ufpa_2020_0320",
+      "path": "../videos/sample_20.avi",
+      "roi": "../roi/sample_20_roi.json"
+    },
+    {
+      "video_id": "ufpa_0320_s0011",
+      "view_id": "ufpa_2020_0320",
+      "path": "../videos/sample_21.avi",
+      "roi": "../roi/sample_21_roi.json"
+    }
+  ],
+  "splits": "splits.csv",
+  "labels": {
+    "calibration": "calibration_gt.csv",
+    "validation": "validation_gt.csv",
+    "test": "test_gt.csv"
+  },
+  "pixel_ratio": {
+    "gaussian_kernel": [
+      5,
+      5
+    ],
+    "adaptive_block_size": 25,
+    "adaptive_c": 16,
+    "median_kernel": 5,
+    "morphology": "dilate",
+    "morphology_kernel": [
+      3,
+      3
+    ]
+  },
+  "laplacian": {
+    "gaussian_kernel": [
+      5,
+      5
+    ],
+    "ksize": 1
+  },
+  "min_per_class": 3,
+  "component_area_px": 12,
+  "shared_features": true
+}

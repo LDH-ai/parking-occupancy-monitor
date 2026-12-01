@@ -8,10 +8,25 @@
 | --- | --- |
 | 구현 | 영상 점검, 다각형 ROI 편집·미리보기, 픽셀 비율 기준선, 알고리즘 정량 평가 CLI |
 | 동작 검증 | FPS가 다른 합성 영상으로 검증·설정 동결·최종 테스트를 실행했다. 공통 저장 영상에서는 20칸 ROI와 픽셀 비율 기준선을 재현했다. |
-| 현장 검증 | 공통 영상의 검수 라벨 30행은 보정용이다. 학교 앞 영상과 독립 검증·테스트 정답을 확보한 뒤 실제 F1·지연·처리량과 시연 구성을 확정한다. |
+| 현장 검증 | 공통 영상의 검수 라벨 30행은 보정용이다. 저장 영상으로 최종 방식을 선정했다. 학교 촬영 시점의 빈자리·입출차 성능과 실제 카메라 연동은 검증 항목으로 남아 있다. |
 | 시연 계획 | 웹캠 → 노트북 검출 → SQLite → Streamlit. 현장에서 QR을 열어 휴대폰의 빈자리 수와 칸별 상태를 확인한다. 현장 연결이 어려우면 학교 앞 저장 영상으로 재생 시연한다. |
 
-## 검출과 비교 방식
+## 최종 파이프라인
+
+2026-12-01에 **D 방식(저장 기준 빈 칸) + S 단독**을 확정했다. 칸별 HSV 채도·명도 표준편차 평균을 화면 밝기로 보정한 뒤 저장한 빈 칸 기준과 비교한다. 설치자가 각 칸의 초기 상태를 지정하고, 사건 조건이 2초 동안 유지되면 상태를 전환한다. 5개 시점 제외 검증에서 구간 합산 F1은 99.4%, 거짓 빈자리율은 0.5%였고 시점별 최댓값은 2.4%였다. [동결 설정](configs/frozen_final.json) · [최종 선정 근거와 한계](docs/project/final-algorithm-selection.md) · [지표 원본 CSV](docs/project/final_selection/bars/bars_summary.csv)
+
+실험 재현에는 [영상 목록](data/evaluation/all_samples/evaluation.json)의 원본을 `data/evaluation/videos/`에, 팀이 보관한 `calibration_gt.csv`, `validation_gt.csv`, `test_gt.csv`를 `data/evaluation/all_samples/`에 둔다. 공개 영상 세 편은 `scripts/download_samples.py`로 준비할 수 있다. 영상별 원래 이름과 해시는 [영상 정리 목록](data/evaluation/video_files.csv)에서 확인할 수 있다.
+
+```powershell
+$run = "results/runs/experiment-v4-2026-11-30"
+.\.venv\Scripts\python.exe scripts/run_experiment_v4.py cache --out "$run/cache"
+.\.venv\Scripts\python.exe scripts/followup_all_combos.py --cache "$run/cache" --out "$run/followup_stored_ref/all_combos_floor_anchor" --floor --anchor-floor 1.0
+.\.venv\Scripts\python.exe scripts/school_fullvideo.py
+```
+
+첫 명령은 ROI별 특징 캐시를 만들고, 두 번째 명령은 최종 선정에 사용한 조건에서 45개 후보를 비교한다. 세 번째 명령은 동결한 S 구성으로 학교 영상을 1회 평가한다. 학교 영상 주 평가에서 기준 칸 A03이 제외되어 입출차 사건은 0건이었다.
+
+## 초기 검출과 비교 방식
 
 ```text
 고정 카메라 프레임

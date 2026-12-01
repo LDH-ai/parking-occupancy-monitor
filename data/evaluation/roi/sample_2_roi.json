@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "status": "reference_roi_for_sampled_labels",
+  "reference_size": [
+    1920,
+    1080
+  ],
+  "source": {
+    "video_id": "school_sample_2",
+    "video_sha256": "77f61331d9e7ec6654b9ad82fe20e9ed7f65e0a6f520cdb666feb7af6b62c322",
+    "annotation_frame_id": 2258
+  },
+  "annotation": {
+    "method": "agent_visual_review",
+    "created_on": "2026-11-29",
+    "review_status": "pending_independent_team_review",
+    "reference_geometry": "The four vertices per bay are retained from the reference draft after comparison with visible markings. Rear corners obscured by vehicles are estimated.",
+    "sampled_roi_csv": "sample_2_keyframes_roi.csv",
+    "sampled_roi_method": "SIFT homography followed by ground landmark registration and visual inspection of the sampled overlays.",
+    "decoded_frames": 4518,
+    "source_fps": 30.000332008986376,
+    "first_sampled_frame_id": 310,
+    "last_sampled_frame_id": 4495,
+    "sample_step_frames": 31,
+    "sample_count": 136,
+    "scope": "The JSON coordinates apply to the annotation frame; use the paired CSV coordinates for the sampled frames."
+  },
+  "slots": [
+    {
+      "slot_id": "A01",
+      "zone": "A",
+      "vertices": [
+        [
+          546,
+          501
+        ],
+        [
+          635,
+          495
+        ],
+        [
+          609,
+          561
+        ],
+        [
+          515,
+          568
+        ]
+      ]
+    },
+    {
+      "slot_id": "A02",
+      "zone": "A",
+      "vertices": [
+        [
+          641,
+          495
+        ],
+        [
+          717,
+          489
+        ],
+        [
+          707,
+          551
+        ],
+        [
+          615,
+          561
+        ]
+      ]
+    },
+    {
+      "slot_id": "A03",
+      "zone": "A",
+      "vertices": [
+        [
+          723,
+          489
+        ],
+        [
+          792,
+          483
+        ],
+        [
+          801,
+          543
+        ],
+        [
+          713,
+          551
+        ]
+      ]
+    },
+    {
+      "slot_id": "A04",
+      "zone": "A",
+      "vertices": [
+        [
+          798,
+          483
+        ],
+        [
+          869,
+          476
+        ],
+        [
+          889,
+          536
+        ],
+        [
+          807,
+          543
+        ]
+      ]
+    },
+    {
+      "slot_id": "A05",
+      "zone": "A",
+      "vertices": [
+        [
+          875,
+          476
+        ],
+        [
+          941,
+          469
+        ],
+        [
+          975,
+          530
+        ],
+        [
+          895,
+          536
+        ]
+      ]
+    },
+    {
+      "slot_id": "A06",
+      "zone": "A",
+      "vertices": [
+        [
+          947,
+          469
+        ],
+        [
+          1013,
+          462
+        ],
+        [
+          1059,
+          523
+        ],
+        [
+          981,
+          530
+        ]
+      ]
+    },
+    {
+      "slot_id": "A07",
+      "zone": "A",
+      "vertices": [
+        [
+          1019,
+          462
+        ],
+        [
+          1082,
+          456
+        ],
+        [
+          1139,
+          514
+        ],
+        [
+          1065,
+          523
+        ]
+      ]
+    }
+  ]
+}

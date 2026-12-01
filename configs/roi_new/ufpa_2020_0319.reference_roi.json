@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "view_id": "ufpa_2020_0319",
+  "reference_size": [
+    1280,
+    960
+  ],
+  "slot_roi": "../../data/evaluation/roi/sample_5_roi.json",
+  "source": {
+    "video_id": "ufpa_0319_s0002",
+    "video_sha256": "bb65647019a285a72aa4b0105dd2ac449aa4d6e5584f1d5dacf302d5bb3b46f7",
+    "annotation_frame_id": 0
+  },
+  "annotation": {
+    "method": "manual_roi_pick",
+    "picked_file": "ufpa_2020_0319.reference.json",
+    "labels_used": false,
+    "review_status": "picked_by_owner"
+  },
+  "cells": [
+    {
+      "cell_id": "R1",
+      "role": "reference",
+      "vertices": [
+        [
+          470,
+          290
+        ],
+        [
+          620,
+          290
+        ],
+        [
+          620,
+          330
+        ],
+        [
+          470,
+          330
+        ]
+      ]
+    },
+    {
+      "cell_id": "R2",
+      "role": "reference",
+      "vertices": [
+        [
+          600,
+          430
+        ],
+        [
+          760,
+          430
+        ],
+        [
+          760,
+          475
+        ],
+        [
+          600,
+          475
+        ]
+      ]
+    },
+    {
+      "cell_id": "R3",
+      "role": "reference",
+      "vertices": [
+        [
+          434,
+          558
+        ],
+        [
+          574,
+          558
+        ],
+        [
+          574,
+          628
+        ],
+        [
+          434,
+          628
+        ]
+      ]
+    },
+    {
+      "cell_id": "R4",
+      "role": "reference",
+      "vertices": [
+        [
+          598,
+          678
+        ],
+        [
+          738,
+          678
+        ],
+        [
+          738,
+          748
+        ],
+        [
+          598,
+          748
+        ]
+      ]
+    },
+    {
+      "cell_id": "M1",
+      "role": "probe",
+      "vertices": [
+        [
+          430,
+          506
+        ],
+        [
+          622,
+          506
+        ],
+        [
+          622,
+          557
+        ],
+        [
+          430,
+          557
+        ]
+      ]
+    },
+    {
+      "cell_id": "M2",
+      "role": "probe",
+      "vertices": [
+        [
+          498,
+          634
+        ],
+        [
+          698,
+          634
+        ],
+        [
+          698,
+          674
+        ],
+        [
+          498,
+          674
+        ]
+      ]
+    }
+  ],
+  "preview_frames": [
+    {
+      "video_id": "ufpa_0319_s0002",
+      "path": "../../data/evaluation/videos/sample_5.avi",
+      "frame_id": 0
+    }
+  ]
+}

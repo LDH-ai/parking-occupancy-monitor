@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "view_id": "olgarose_lot_2",
+  "reference_size": [
+    960,
+    720
+  ],
+  "slot_roi": "olgarose_lot_2.json",
+  "source": {
+    "video_id": "olgarose_lot_2",
+    "video_sha256": "dd85b2a9337b398c14ec8c362fd9adf7d597aac114a6139a6fe654cdd61c5de8",
+    "annotation_frame_id": 0
+  },
+  "annotation": {
+    "method": "manual_roi_pick",
+    "picked_file": "olgarose_lot_2.reference.json",
+    "labels_used": false,
+    "review_status": "picked_by_owner"
+  },
+  "cells": [
+    {
+      "cell_id": "R1",
+      "role": "reference",
+      "vertices": [
+        [
+          112,
+          402
+        ],
+        [
+          168,
+          402
+        ],
+        [
+          168,
+          430
+        ],
+        [
+          112,
+          430
+        ]
+      ]
+    },
+    {
+      "cell_id": "R2",
+      "role": "reference",
+      "vertices": [
+        [
+          271,
+          341
+        ],
+        [
+          351,
+          341
+        ],
+        [
+          351,
+          381
+        ],
+        [
+          271,
+          381
+        ]
+      ]
+    },
+    {
+      "cell_id": "R3",
+      "role": "reference",
+      "vertices": [
+        [
+          383,
+          347
+        ],
+        [
+          514,
+          347
+        ],
+        [
+          514,
+          380
+        ],
+        [
+          383,
+          380
+        ]
+      ]
+    },
+    {
+      "cell_id": "M1",
+      "role": "probe",
+      "vertices": [
+        [
+          240,
+          405
+        ],
+        [
+          271,
+          405
+        ],
+        [
+          271,
+          441
+        ],
+        [
+          240,
+          441
+        ]
+      ]
+    },
+    {
+      "cell_id": "M2",
+      "role": "probe",
+      "vertices": [
+        [
+          176,
+          400
+        ],
+        [
+          236,
+          400
+        ],
+        [
+          236,
+          430
+        ],
+        [
+          176,
+          430
+        ]
+      ]
+    }
+  ],
+  "preview_frames": [
+    {
+      "video_id": "olgarose_lot_2",
+      "path": "../../data/evaluation/videos/sample_4.mp4",
+      "frame_id": 0
+    }
+  ]
+}

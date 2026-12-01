@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "view_id": "olgarose_lot_1",
+  "reference_size": [
+    854,
+    480
+  ],
+  "slot_roi": "olgarose_lot_1.json",
+  "source": {
+    "video_id": "olgarose_lot_1",
+    "video_sha256": "9c198ce31d3b32fa5c883103f67bad7c7712e41b46d9c1240759c84b7624460e",
+    "annotation_frame_id": 0
+  },
+  "annotation": {
+    "method": "manual_roi_pick",
+    "picked_file": "olgarose_lot_1.reference.json",
+    "labels_used": false,
+    "review_status": "picked_by_owner"
+  },
+  "cells": [
+    {
+      "cell_id": "R1",
+      "role": "reference",
+      "vertices": [
+        [
+          684,
+          347
+        ],
+        [
+          709,
+          347
+        ],
+        [
+          709,
+          364
+        ],
+        [
+          684,
+          364
+        ]
+      ]
+    },
+    {
+      "cell_id": "R2",
+      "role": "reference",
+      "vertices": [
+        [
+          104,
+          384
+        ],
+        [
+          150,
+          384
+        ],
+        [
+          150,
+          400
+        ],
+        [
+          104,
+          400
+        ]
+      ]
+    },
+    {
+      "cell_id": "R3",
+      "role": "reference",
+      "vertices": [
+        [
+          282,
+          378
+        ],
+        [
+          327,
+          378
+        ],
+        [
+          327,
+          395
+        ],
+        [
+          282,
+          395
+        ]
+      ]
+    },
+    {
+      "cell_id": "R4",
+      "role": "reference",
+      "vertices": [
+        [
+          394,
+          378
+        ],
+        [
+          455,
+          378
+        ],
+        [
+          455,
+          400
+        ],
+        [
+          394,
+          400
+        ]
+      ]
+    },
+    {
+      "cell_id": "M1",
+      "role": "probe",
+      "vertices": [
+        [
+          202,
+          378
+        ],
+        [
+          237,
+          378
+        ],
+        [
+          237,
+          400
+        ],
+        [
+          202,
+          400
+        ]
+      ]
+    },
+    {
+      "cell_id": "M2",
+      "role": "probe",
+      "vertices": [
+        [
+          336,
+          378
+        ],
+        [
+          392,
+          378
+        ],
+        [
+          392,
+          394
+        ],
+        [
+          336,
+          394
+        ]
+      ]
+    }
+  ],
+  "preview_frames": [
+    {
+      "video_id": "olgarose_lot_1",
+      "path": "../../data/evaluation/videos/sample_3.mp4",
+      "frame_id": 1000
+    }
+  ]
+}

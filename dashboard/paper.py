@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from html import escape
 import time
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from parking_monitor.live_state import STALE_AFTER
@@ -18,14 +19,14 @@ DESCRIPTIONS = {
 }
 PREVIEW_STATES = dict(zip(
     ("A01", "A02", "A03", "A04", "A05", "A06", "A07"),
-    ("free", "occupied", "occupied", "free", "occupied", "unknown", "occupied"),
+    ("free", "occupied", "occupied", "free", "occupied", "occupied", "occupied"),
 ))
 PREVIEW_EVENTS = [
-    ("14:31", "A04", "free"), ("14:29", "A06", "unknown"),
+    ("14:31", "A04", "free"), ("14:29", "A06", "occupied"),
     ("14:26", "A02", "occupied"), ("14:22", "A01", "free"),
     ("14:15", "A05", "occupied"), ("14:08", "A03", "occupied"),
 ]
-PREVIEW_RATIOS = dict(zip(PREVIEW_STATES, (.04, .71, .83, .07, .66, .38, .79)))
+PREVIEW_RATIOS = dict(zip(PREVIEW_STATES, (.04, .71, .83, .07, .66, .75, .79)))
 VIEWS = {
     "overview": ("실시간 주차장 현황", "현황판"),
     "zones": ("구역별 주차 현황", "칸별"),
@@ -35,7 +36,17 @@ VIEWS = {
 
 
 def is_live(status):
-    return status is not None and 0 <= time.time() - status["observed"] <= STALE_AFTER
+    observed = status.get("observed") if status else None
+    return isinstance(observed, (float, int)) and 0 <= time.time() - observed <= STALE_AFTER
+
+
+def page_link(view, theme, slot=""):
+    query = {"view": view}
+    if theme == "light":
+        query["theme"] = "light"
+    if slot:
+        query["slot"] = slot
+    return "?" + escape(urlencode(query))
 
 
 def slot_states(roi, status):
@@ -47,7 +58,7 @@ def slot_states(roi, status):
     return dict.fromkeys(slots, "unknown")
 
 
-def render_sidebar(roi, view, video_configured=False, status=None):
+def render_sidebar(roi, view, video_configured=False, status=None, theme="dark"):
     states = slot_states(roi, status)
     measured = is_live(status)
     available = (roi is None and status is None) or measured
@@ -59,16 +70,25 @@ def render_sidebar(roi, view, video_configured=False, status=None):
     ring = f"{percent}<small>%</small>" if available else "—"
     summary = f"{total}칸 중 {occupied}칸 점유" if available else f"{total}칸 등록 · 판정 대기"
     label = f"점유율 {percent}%" if available else "점유율 판정 대기"
-    details = f'빈 칸 {counts["free"]} · 보류 {counts["unknown"]}' if available else ""
+    details = f'빈 칸 {counts["free"]}' if available else ""
+    if available and counts["unknown"]:
+        details += f' · 보류 {counts["unknown"]}'
     camera_status = "노트북에서 수신 중" if measured else ("송출 주소 설정됨" if video_configured else "연결 대기")
     analysis = "판정 중" if measured else "판정 대기"
-    updated = datetime.fromtimestamp(status["observed"], SEOUL).strftime("%H:%M:%S") if status else "—"
+    if status and not measured:
+        # heartbeat(alive)가 살아 있으면 검출은 돌고 있고 영상만 끊긴 것이다.
+        detector_alive = 0 <= time.time() - status.get("alive", 0) <= STALE_AFTER
+        camera_status = "영상 수신 끊김" if detector_alive else "검출 프로그램 중단"
+        analysis = "판정 대기 · 모든 칸 보류"
+    observed = status.get("observed") if status else None
+    updated = datetime.fromtimestamp(observed, SEOUL).strftime("%H:%M:%S") if observed else "—"
     links = []
     for key, (title, tag) in VIEWS.items():
         current = ' aria-current="page"' if view == key else ""
-        links.append(f'<a href="?view={key}" target="_self"{current}><strong>{title}</strong><small>{tag}</small></a>')
+        links.append(f'<a href="{page_link(key, theme)}" target="_self"{current}>'
+                     f'<strong>{title}</strong><small>{tag}</small></a>')
     return f"""
-      <div class="paper rail" lang="ko">
+      <div class="paper rail theme-{theme}" lang="ko">
         <div class="rail-card rail-brand">
           <p><span aria-hidden="true">P</span><strong>주차 모니터</strong></p>
           <small>Live · Parking Occupancy</small>
@@ -103,21 +123,35 @@ def render_events(events, detailed=False):
     return f"<ol>{''.join(rows)}</ol>"
 
 
-def render_overview(states, events, preview, measured):
+def render_overview(states, events, preview, measured, status, theme, selected):
     counts = Counter(states.values())
     slot_ids = list(states)
     total = len(slot_ids)
     free, occupied, unknown = (counts[state] for state in LABELS)
     if preview or measured:
-        headline = f'{free} <span class="unit">곳</span>'
+        headline = f'<span class="free-count">{free}</span> <span class="unit">곳</span>'
+        remainder = (f'<strong>{unknown}면</strong>은 판정을 보류했어요.' if unknown
+                     else f'<strong>{free}면</strong>이 비어 있어요.')
         summary = (f'전체 <strong>{total}면</strong> 가운데 <strong>{occupied}면</strong>에 차가 있고, '
-                   f'<strong>{unknown}면</strong>은 판정을 보류했어요.')
+                   + remainder)
     else:
         headline = "—"
         summary = f'주차면 <strong>{total}면</strong>이 등록되어 있어요. 최신 영상 판정을 기다리고 있습니다.'
 
-    tiles = "".join(f'<div class="slot {state}" role="listitem" aria-label="{escape(slot)} {LABELS[state]}" '
-                    f'title="{LABELS[state]}">{escape(slot)}</div>' for slot, state in states.items())
+    tiles = []
+    for slot, state in states.items():
+        active = ' aria-current="true"' if slot == selected else ""
+        target = page_link("overview", theme, "" if active else slot)
+        tiles.append(f'<div role="listitem"><a class="slot {state}" href="{target}" target="_self" '
+                     f'aria-label="{escape(slot)} {LABELS[state]}"{active}>{escape(slot)}</a></div>')
+    detail = "칸을 눌러 자세히 보기"
+    if selected in states:
+        detail = f"{escape(selected)} · {LABELS[states[selected]]}"
+        score = PREVIEW_RATIOS.get(selected) if preview else (
+            status["slots"].get(selected, {}).get("score") if measured else None)
+        if score is not None:
+            detail += f' · {"r" if preview else "점수"} {score:.2f}'
+    hold_legend = '<span class="unknown">보류</span>' if unknown else ""
     order = escape(slot_ids[0] if total == 1 else f"{slot_ids[0]} → {slot_ids[-1]}")
     if preview:
         order += " (먼 곳부터)"
@@ -131,12 +165,13 @@ def render_overview(states, events, preview, measured):
               <span class="occupied" style="width:{occupied / total:.4%}"></span>
               <span class="unknown" style="width:{unknown / total:.4%}"></span>
             </div>
-            <div class="legend"><span class="occupied">점유</span><span class="unknown">보류</span><span>빈 칸</span></div>
+            <div class="legend"><span class="occupied">점유</span>{hold_legend}<span>빈 칸</span></div>
           </section>
           <div>
             <section aria-label="주차 구역">
               <div class="section-title"><h2>주차 구역</h2><span class="order">{order}</span></div>
-              <div class="slots" style="--columns:{min(total, 7)}" role="list">{tiles}</div>
+              <div class="slots" style="--columns:{min(total, 7)}" role="list">{''.join(tiles)}</div>
+              <p class="slot-detail" aria-live="polite">{detail}</p>
             </section>
             <section class="journal" aria-label="오늘의 기록"><h2>오늘의 기록</h2>{render_events(events[:4])}</section>
           </div>
@@ -193,7 +228,7 @@ def render_video(roi):
     """
 
 
-def render_paper(roi, view, video_configured=False, status=None):
+def render_paper(roi, view, video_configured=False, status=None, theme="dark", selected=""):
     preview = roi is None and status is None
     measured = is_live(status)
     states = slot_states(roi, status)
@@ -219,10 +254,19 @@ def render_paper(roi, view, video_configured=False, status=None):
         else:
             content = render_video(roi)
     else:
-        content = render_overview(states, events, preview, measured)
+        content = render_overview(states, events, preview, measured, status, theme, selected)
+    next_theme = "dark" if theme == "light" else "light"
+    toggle_label = "다크 모드로 전환" if next_theme == "dark" else "라이트 모드로 전환"
+    symbol = "☾" if next_theme == "dark" else "☼"
+    toggle = page_link(view, next_theme, selected if view == "overview" and selected in states else "")
     return f"""
-      <article class="paper" lang="ko">
-        <header class="paper-header"><h1>{title}</h1><span class="meta">{meta}</span></header>
+      <article class="paper theme-{theme}" lang="ko">
+        <header class="paper-header">
+          <h1>{title}</h1>
+          <div class="header-tools"><span class="meta">{meta}</span>
+            <a class="theme-button" href="{toggle}" target="_self" title="{toggle_label}" aria-label="{toggle_label}">{symbol}</a>
+          </div>
+        </header>
         {content}
       </article>
     """

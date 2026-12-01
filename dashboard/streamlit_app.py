@@ -71,7 +71,7 @@ def load_status(url, token, database=""):
 
 
 @st.fragment(run_every=2)
-def refresh_dashboard(sidebar, roi, view, source):
+def refresh_dashboard(sidebar, roi, view, source, theme, selected):
     try:
         status = load_status(setting("PARKING_STATUS_URL"), setting("PARKING_STATUS_TOKEN"),
                              setting("PARKING_STATUS_DB"))
@@ -79,8 +79,9 @@ def refresh_dashboard(sidebar, roi, view, source):
         status = None
     if status and roi and status["roi_hash"] != live_state.roi_identity(roi):
         status = None
-    sidebar.html(render_sidebar(roi, view, video_configured=source is not None, status=status))
-    st.html(render_paper(roi, view, video_configured=source is not None, status=status))
+    sidebar.html(render_sidebar(roi, view, video_configured=source is not None, status=status, theme=theme))
+    st.html(render_paper(roi, view, video_configured=source is not None, status=status, theme=theme,
+                         selected=selected))
 
 
 def parking_journal():
@@ -93,6 +94,10 @@ def parking_journal():
         return
 
     view = st.query_params.get("view", "overview")
+    if view in ("camera", "admin") and (APP_DIR / "camera_page.py").is_file():
+        from camera_page import operator_page
+        if operator_page(view):
+            return
     if view not in VIEWS:
         view = "overview"
 
@@ -103,7 +108,9 @@ def parking_journal():
         if view == "video":
             st.warning("Streamlit 설정의 PARKING_VIEW_URL에 VDO.Ninja 단일 VIEW 주소를 입력하세요.")
 
-    refresh_dashboard(st.sidebar.empty(), roi, view, source)
+    theme = "light" if st.query_params.get("theme") == "light" else "dark"
+    selected = st.query_params.get("slot", "") if view == "overview" else ""
+    refresh_dashboard(st.sidebar.empty(), roi, view, source, theme, selected)
     if view == "video" and source:
         with st.container(key="parking_video"):
             st.iframe(source, height=480, alt="카메라 01의 VDO.Ninja 실시간 영상")

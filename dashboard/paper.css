@@ -98,6 +98,7 @@
 .paper .bar { display: flex; height: .78rem; margin-top: 1.25rem; border: 1px solid var(--ink); border-radius: 1rem; overflow: hidden; }
 .paper .bar .occupied { background: var(--ink); }
 .paper .bar .unknown { background: var(--hold); }
+.paper .bar-unavailable { background: var(--track); border-color: var(--card-border); }
 .paper .legend { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .95rem; color: var(--muted); font-size: .75rem; }
 .paper .legend span { display: inline-flex; align-items: center; gap: .3rem; }
 .paper .legend span::before { content: ""; width: .52rem; height: .52rem; border: 1px solid var(--muted); border-radius: .07rem; }

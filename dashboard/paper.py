@@ -52,7 +52,7 @@ def has_confirmed(states):
     return any(state in ("free", "occupied") for state in states.values())
 
 
-def render_sidebar(roi, view, video_configured=False, status=None, theme="dark"):
+def render_sidebar(roi, view, status=None, theme="dark"):
     states = slot_states(roi, status)
     measured = is_live(status)
     available = has_confirmed(states)
@@ -60,7 +60,7 @@ def render_sidebar(roi, view, video_configured=False, status=None, theme="dark")
     total = len(states)
     occupied = counts["occupied"]
     occupied_share = occupied / total if total else 0
-    hold_end = (occupied + counts["unknown"]) / total if total else 0
+    hold_end = (occupied + counts["unknown"]) / total if available else 0
     percent = round(100 * occupied_share)
     ring = f"{percent}<small>%</small>" if available else "-"
     summary = f"{total}칸 중 {occupied}칸 점유" if available else f"등록 {total or '-'} · 점유 -"
@@ -68,7 +68,7 @@ def render_sidebar(roi, view, video_configured=False, status=None, theme="dark")
     details = f'빈 칸 {counts["free"]}' if available else "빈 칸 -"
     if available and counts["unknown"]:
         details += f' · 보류 {counts["unknown"]}'
-    camera_status = "노트북에서 수신 중" if measured else ("송출 주소 설정됨" if video_configured else "-")
+    camera_status = "노트북에서 수신 중" if measured else "-"
     analysis = "판정 중" if measured else "-"
     if status and not measured:
         alive = status.get("alive")
@@ -107,9 +107,10 @@ def render_sidebar(roi, view, video_configured=False, status=None, theme="dark")
     """
 
 
-def render_events(events, detailed=False):
+def render_events(events, current, detailed=False):
     if not events:
-        return '<p class="empty">오늘 기록된 상태 변화가 없습니다.</p>'
+        message = "오늘 기록된 상태 변화가 없습니다." if current else "-"
+        return f'<p class="empty">{message}</p>'
     rows = []
     for time, slot, state in events:
         pill = f'<span class="pill {state}">{EVENT_LABELS[state]}</span>' if detailed else ""
@@ -166,7 +167,7 @@ def render_overview(states, events, measured, status, theme, selected):
               <div class="slots" style="--columns:{max(1, min(total, 7))}" role="list">{''.join(tiles)}</div>
               <p class="slot-detail" aria-live="polite">{detail}</p>
             </section>
-            <section class="journal" aria-label="오늘의 기록"><h2>오늘의 기록</h2>{render_events(events[:4])}</section>
+            <section class="journal" aria-label="오늘의 기록"><h2>오늘의 기록</h2>{render_events(events[:4], measured)}</section>
           </div>
         </div>
     """
@@ -236,10 +237,10 @@ def render_paper(roi, view, video_configured=False, status=None, theme="dark", s
     if view == "zones":
         content = render_zones(roi, states, status)
     elif view == "events":
-        content = f'<section class="journal detailed" aria-label="{title}">{render_events(events, detailed=True)}</section>'
+        content = f'<section class="journal detailed" aria-label="{title}">{render_events(events, measured, detailed=True)}</section>'
     elif view == "video":
         if video_configured:
-            meta = "카메라 01 · VDO.Ninja 송출"
+            meta = "카메라 01 · VDO.Ninja"
             content = ""
         else:
             content = render_video(roi)

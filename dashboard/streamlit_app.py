@@ -79,7 +79,7 @@ def refresh_dashboard(sidebar, roi, view, source, theme, selected):
         status = None
     if status and roi and status["roi_hash"] != live_state.roi_identity(roi):
         status = None
-    sidebar.html(render_sidebar(roi, view, video_configured=source is not None, status=status, theme=theme))
+    sidebar.html(render_sidebar(roi, view, status=status, theme=theme))
     st.html(render_paper(roi, view, video_configured=source is not None, status=status, theme=theme,
                          selected=selected))
 

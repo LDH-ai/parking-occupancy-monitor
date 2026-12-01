@@ -1,10 +1,20 @@
+from dataclasses import asdict
 import json
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
+from experiment_v4.online import REFERENCE_FLOOR
 from parking_monitor import live_state
-from parking_monitor.live_detector import LiveDetector, install
+from parking_monitor.live_detector import PARAMS, LiveDetector, install
+
+
+def test_live_detector_matches_the_frozen_parameters():
+    config_path = Path(__file__).resolve().parents[1] / "configs/frozen_final.json"
+    frozen = json.loads(config_path.read_text(encoding="utf-8"))
+    assert asdict(PARAMS) == frozen["params"]
+    assert REFERENCE_FLOOR[PARAMS.feature] == frozen["denominator_floor"][PARAMS.feature]
 
 
 def setup_camera(tmp_path):

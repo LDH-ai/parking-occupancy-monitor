@@ -6,6 +6,7 @@ __pycache__/
 .env
 .env.*
 .streamlit/secrets.toml
+/configs/dashboard_roi.json
 data/raw/*
 !data/raw/.gitkeep
 data/evaluation/videos/

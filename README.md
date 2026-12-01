@@ -11,7 +11,20 @@
 | 현장 검증 | 공통 영상의 검수 라벨 30행은 보정용이다. 학교 앞 영상과 독립 검증·테스트 정답을 확보한 뒤 실제 F1·지연·처리량과 시연 구성을 확정한다. |
 | 시연 계획 | 웹캠 → 노트북 검출 → SQLite → Streamlit. 현장에서 QR을 열어 휴대폰의 빈자리 수와 칸별 상태를 확인한다. 현장 연결이 어려우면 학교 앞 저장 영상으로 재생 시연한다. |
 
-## 검출과 비교 방식
+## Streamlit 배포
+
+[공개 주차 현황판](https://ldhai-parking-monitor.streamlit.app/)은 GitHub의 `deploy-streamlit` 브랜치에서 실행된다. 노트북 검출기가 주차면과 입출차 상태를 제공하고, Streamlit은 상태를 읽어 표시한다.
+
+| 항목 | 배포 설정 |
+| --- | --- |
+| 브랜치 | `deploy-streamlit` |
+| 앱 진입점 | `dashboard/streamlit_app.py` |
+| 실행 환경 | Python 3.12 · [앱 의존성](dashboard/requirements.txt) |
+| 검출 설정 | [D 방식 + S 단독 동결값](configs/frozen_final.json) |
+
+[배포 및 현장 연결 방법](dashboard/README.md)
+
+## 초기 검출과 비교 방식
 
 ```text
 고정 카메라 프레임

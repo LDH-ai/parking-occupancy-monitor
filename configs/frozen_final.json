@@ -1,0 +1,147 @@
+{
+  "method": "D: 저장 기준 빈 칸(화면 밝기 정규화, 최소 분모, 갱신 없음) + 처음 상태 설치자 입력 + 사건으로만 상태 변경(사건 기준점 하한 1.0)",
+  "combo": {
+    "name": "S",
+    "features": [
+      "S"
+    ],
+    "combine": "single"
+  },
+  "params": {
+    "k": 1.0,
+    "b": 0.5,
+    "e": 0.5,
+    "h": 2.0,
+    "feature": "S",
+    "initial": "installer",
+    "anchor_floor": 1.0
+  },
+  "config_key": "k1.0|b0.5|e0.5|h2.0",
+  "denominator_floor": {
+    "P": 0.01,
+    "L": 0.2,
+    "E": 0.005,
+    "S": 0.5
+  },
+  "anchor_floor": 1.0,
+  "h_scale": 0.05,
+  "train_views": [
+    "shared_carpark",
+    "olgarose_lot_1",
+    "olgarose_lot_2",
+    "ufpa_2020_0319",
+    "ufpa_2020_0320"
+  ],
+  "lovo": {
+    "shared_carpark": {
+      "config": "k1.0|b0.5|e0.5|h2.0",
+      "false_vacant_rate": 0.0,
+      "free_recall": 1.0,
+      "hold_rate": 0.0,
+      "floor_false_positive": 0.1597
+    },
+    "olgarose_lot_1": {
+      "config": "k1.0|b0.5|e0.5|h2.0",
+      "false_vacant_rate": 0.0,
+      "free_recall": 1.0,
+      "hold_rate": 0.0,
+      "floor_false_positive": 0.1218
+    },
+    "olgarose_lot_2": {
+      "config": "k1.0|b0.25|e0.5|h2.0",
+      "false_vacant_rate": 0.0,
+      "free_recall": 1.0,
+      "hold_rate": 0.0,
+      "floor_false_positive": 0.4205
+    },
+    "ufpa_2020_0319": {
+      "config": "k1.0|b0.5|e0.5|h2.0",
+      "false_vacant_rate": 0.0,
+      "free_recall": 1.0,
+      "hold_rate": 0.0,
+      "floor_false_positive": 0.0303
+    },
+    "ufpa_2020_0320": {
+      "config": "k1.0|b0.5|e0.5|h2.0",
+      "false_vacant_rate": 0.0244,
+      "free_recall": 1.0,
+      "hold_rate": 0.0,
+      "floor_false_positive": 0.1177
+    }
+  },
+  "selection": {
+    "rule": "(2026-12-01, 결과를 보기 전 고정):\n  1) 주 결과판(저장 기준 최소 분모 + 사건 기준점 하한 1.0)에서 시점 제외 검증 자격 통과\n  2) 시점별 최대 거짓 빈자리율 최소\n  3) 동률(신뢰구간 겹침 포함)이면 열화 6조건 전체의 최악 거짓 빈자리율 최소 → 열화 조건 최악 재현율 최대\n  4) 그다음 측정 칸(통로·바닥) 오탐 최소\n  5) 그다음 단순성(특징 수)·처리 속도\n  칸별 정답 임계는 쓰지 않는다.",
+    "tied": [
+      "S",
+      "P+S:mean",
+      "P+H:mean",
+      "L+E+S:vote",
+      "P+L+S:vote",
+      "L+S:mean",
+      "L+E:mean",
+      "E+S:mean",
+      "L",
+      "P+L+H:vote"
+    ],
+    "winner": "S"
+  },
+  "same_as_frozen_D": false,
+  "stored_reference_slots": {
+    "shared_carpark": {
+      "video_id": "shared_carpark",
+      "frame_id": 0,
+      "slots": [
+        "A07"
+      ],
+      "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+    },
+    "school_sample_2": {
+      "video_id": "school_sample_2",
+      "frame_id": 2250,
+      "slots": [
+        "A03"
+      ],
+      "how": "사용자 지목 A03. 평가 시작 프레임(310)에는 차가 있어, 화면을 보고 A03이 확실히 빈 2250번 프레임(75.0초)에서 저장한다(설치 시 미리 찍어 둔 것으로 간주). 정답 라벨은 보지 않았다.",
+      "excluded_scoring_frames": [
+        1950,
+        2550
+      ],
+      "excluded_note": "저장 프레임 앞뒤 10초(65.0~85.0초)는 학교 채점에서 뺀다."
+    },
+    "olgarose_lot_1": {
+      "video_id": "olgarose_lot_1",
+      "frame_id": 0,
+      "slots": [
+        "A06"
+      ],
+      "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+    },
+    "olgarose_lot_2": {
+      "video_id": "olgarose_lot_2",
+      "frame_id": 0,
+      "slots": [
+        "A01",
+        "B02"
+      ],
+      "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+    },
+    "ufpa_2020_0319": {
+      "video_id": "ufpa_0319_s0002",
+      "frame_id": 0,
+      "slots": [
+        "B09",
+        "B04"
+      ],
+      "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+    },
+    "ufpa_2020_0320": {
+      "video_id": "ufpa_0320_s0002",
+      "frame_id": 0,
+      "slots": [
+        "B09",
+        "A05"
+      ],
+      "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+    }
+  }
+}

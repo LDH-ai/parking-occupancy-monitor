@@ -1,7 +1,7 @@
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: [main, deploy-streamlit]
   pull_request:
 permissions:
   contents: read
@@ -19,3 +19,26 @@ jobs:
       - run: python -m parking_monitor doctor
       - run: python -m pytest
       - run: python scripts/validate_stage10.py
+
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r dashboard/requirements.txt
+      - name: Open the Streamlit dashboard without site settings
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+
+          app = AppTest.from_file("dashboard/streamlit_app.py")
+          headings = {"overview": "주차 일지", "events": "입출차 현황", "video": "실시간 영상"}
+          for view, heading in headings.items():
+              app.query_params["view"] = view
+              app.run()
+              assert not app.exception, app.exception
+              assert not app.error, app.error
+              assert any(f"<h1>{heading}</h1>" in item.value for item in app.get("html")), view
+          PY

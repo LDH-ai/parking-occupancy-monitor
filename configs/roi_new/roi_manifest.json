@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "created_on": "2026-11-30",
+  "decided_by": "도훈",
+  "note": "설계 v4 실험의 주차면 ROI 구성. 경로는 이 파일 기준 상대 경로다. 기존 ROI·라벨 파일은 수정하지 않았다. 제외 사유는 docs/project/roi_scope_notes.md에 있다.",
+  "views": {
+    "shared_carpark": {
+      "videos": [
+        "shared_carpark"
+      ],
+      "roi": "../roi.shared_carpark.final.json",
+      "roi_source": "existing",
+      "use_slots": [
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24"
+      ],
+      "excluded_slots": {},
+      "low_reliability_slots": [],
+      "reference": "shared_carpark.reference_roi.json"
+    },
+    "school_sample_2": {
+      "videos": [
+        "school_sample_2"
+      ],
+      "roi": "../../data/evaluation/roi/sample_2_roi.json",
+      "roi_keyframes": "../../data/evaluation/roi/sample_2_keyframes_roi.csv",
+      "roi_source": "existing",
+      "use_slots": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07"
+      ],
+      "excluded_slots": {},
+      "low_reliability_slots": [],
+      "reference": "school_sample_2.reference_roi.json"
+    },
+    "olgarose_lot_1": {
+      "videos": [
+        "olgarose_lot_1"
+      ],
+      "roi": "olgarose_lot_1.json",
+      "roi_source": "repicked_2026-11-30",
+      "use_slots": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09"
+      ],
+      "excluded_slots": {
+        "B01": "앞줄(A) 차량에 가려짐",
+        "B02": "앞줄(A) 차량에 가려짐",
+        "B03": "앞줄(A) 차량에 가려짐",
+        "B04": "앞줄(A) 차량에 가려짐",
+        "B05": "앞줄(A) 차량에 가려짐",
+        "B06": "앞줄(A) 차량에 가려짐",
+        "B07": "앞줄(A) 차량에 가려짐",
+        "B08": "앞줄(A) 차량에 가려짐",
+        "B09": "앞줄(A) 차량에 가려짐"
+      },
+      "low_reliability_slots": [],
+      "reference": "olgarose_lot_1.reference_roi.json"
+    },
+    "olgarose_lot_2": {
+      "videos": [
+        "olgarose_lot_2"
+      ],
+      "roi": "olgarose_lot_2.json",
+      "roi_source": "repicked_2026-11-30",
+      "use_slots": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "B02",
+        "B03"
+      ],
+      "excluded_slots": {
+        "B04": "낮은 각도에서 옆 칸 차에 가려짐",
+        "B05": "낮은 각도에서 옆 칸 차에 가려짐",
+        "B06": "낮은 각도에서 옆 칸 차에 가려짐",
+        "B07": "낮은 각도에서 옆 칸 차에 가려짐",
+        "B08": "낮은 각도에서 옆 칸 차에 가려짐",
+        "C01": "얇은 띠로 보이고 차량·나무에 가려짐",
+        "C02": "얇은 띠로 보이고 차량·나무에 가려짐",
+        "C03": "얇은 띠로 보이고 차량·나무에 가려짐",
+        "C04": "얇은 띠로 보이고 차량·나무에 가려짐"
+      },
+      "low_reliability_slots": [],
+      "reference": "olgarose_lot_2.reference_roi.json"
+    },
+    "ufpa_2020_0319": {
+      "videos": [
+        "ufpa_0319_s0002",
+        "ufpa_0319_s0003",
+        "ufpa_0319_s0014",
+        "ufpa_0319_s0018",
+        "ufpa_0319_s0020",
+        "ufpa_0319_s0021",
+        "ufpa_0319_s0047",
+        "ufpa_0319_s0048",
+        "ufpa_0319_s0051",
+        "ufpa_0319_s0055",
+        "ufpa_0319_s0061"
+      ],
+      "roi": "../../data/evaluation/roi/sample_5_roi.json",
+      "roi_note": "sample_5~15의 ROI 파일은 좌표가 모두 같다",
+      "roi_source": "existing",
+      "use_slots": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "excluded_slots": {},
+      "low_reliability_slots": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "B01",
+        "B02",
+        "B03"
+      ],
+      "low_reliability_reason": "먼 쪽 칸이 얇은 띠로 보이고 옆 칸 차에 일부 가려짐. 따로 집계",
+      "reference": "ufpa_2020_0319.reference_roi.json"
+    },
+    "ufpa_2020_0320": {
+      "videos": [
+        "ufpa_0320_s0002",
+        "ufpa_0320_s0003",
+        "ufpa_0320_s0005",
+        "ufpa_0320_s0008",
+        "ufpa_0320_s0009",
+        "ufpa_0320_s0011"
+      ],
+      "roi": "../../data/evaluation/roi/sample_16_roi.json",
+      "roi_note": "sample_16~21의 ROI 파일은 좌표가 모두 같다",
+      "roi_source": "existing",
+      "use_slots": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "excluded_slots": {},
+      "low_reliability_slots": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "B01",
+        "B02",
+        "B03"
+      ],
+      "low_reliability_reason": "먼 쪽 칸이 얇은 띠로 보이고 옆 칸 차에 일부 가려짐. 따로 집계",
+      "reference": "ufpa_2020_0320.reference_roi.json"
+    }
+  },
+  "reference_note": "기준 칸(R)과 측정 칸(M)의 최종 좌표는 시점별 reference_roi.json에서 읽는다."
+}

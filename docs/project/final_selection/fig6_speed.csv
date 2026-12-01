@@ -1,0 +1,8 @@
+﻿label,view,size,slots,fps,source
+UFPA 3/20 1280x960 · 이전 측정,ufpa_2020_0320,1280x960,22,19.51,speed_D.csv
+UFPA 3/20 1280x720 · 이전 측정,ufpa_2020_0320,1280x720,22,19.21,speed_D.csv
+학교 1920x1080 · 이전 측정,school_sample_2,1920x1080,7,34.94,speed_D.csv
+학교 1280x720 · 이전 측정,school_sample_2,1280x720,7,28.84,speed_D.csv
+UFPA 3/20 1280x960 (원본),ufpa_2020_0320,1280x960,22,22.27,speed_resolution.csv
+UFPA 3/20 960x720 (해상도 75%),ufpa_2020_0320,960x720,22,18.44,speed_resolution.csv
+UFPA 3/20 640x480 (해상도 50%),ufpa_2020_0320,640x480,22,24.39,speed_resolution.csv

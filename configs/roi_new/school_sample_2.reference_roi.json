@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "view_id": "school_sample_2",
+  "reference_size": [
+    1920,
+    1080
+  ],
+  "slot_roi": "../../data/evaluation/roi/sample_2_roi.json",
+  "source": {
+    "video_id": "school_sample_2",
+    "video_sha256": "77f61331d9e7ec6654b9ad82fe20e9ed7f65e0a6f520cdb666feb7af6b62c322",
+    "annotation_frame_id": 2258
+  },
+  "annotation": {
+    "method": "manual_roi_pick",
+    "picked_file": "school_sample_2.reference.json",
+    "labels_used": false,
+    "review_status": "picked_by_owner"
+  },
+  "cells": [
+    {
+      "cell_id": "R1",
+      "role": "reference",
+      "vertices": [
+        [
+          1170,
+          560
+        ],
+        [
+          1241,
+          553
+        ],
+        [
+          1261,
+          613
+        ],
+        [
+          1179,
+          620
+        ]
+      ]
+    },
+    {
+      "cell_id": "R2",
+      "role": "reference",
+      "vertices": [
+        [
+          1560,
+          640
+        ],
+        [
+          1631,
+          633
+        ],
+        [
+          1651,
+          693
+        ],
+        [
+          1569,
+          700
+        ]
+      ]
+    },
+    {
+      "cell_id": "R3",
+      "role": "reference",
+      "vertices": [
+        [
+          1000,
+          590
+        ],
+        [
+          1071,
+          583
+        ],
+        [
+          1091,
+          643
+        ],
+        [
+          1009,
+          650
+        ]
+      ]
+    },
+    {
+      "cell_id": "R4",
+      "role": "reference",
+      "vertices": [
+        [
+          1300,
+          700
+        ],
+        [
+          1371,
+          693
+        ],
+        [
+          1391,
+          753
+        ],
+        [
+          1309,
+          760
+        ]
+      ]
+    },
+    {
+      "cell_id": "M1",
+      "role": "probe",
+      "vertices": [
+        [
+          820,
+          760
+        ],
+        [
+          891,
+          753
+        ],
+        [
+          911,
+          813
+        ],
+        [
+          829,
+          820
+        ]
+      ]
+    },
+    {
+      "cell_id": "M2",
+      "role": "probe",
+      "vertices": [
+        [
+          1450,
+          790
+        ],
+        [
+          1521,
+          783
+        ],
+        [
+          1541,
+          843
+        ],
+        [
+          1459,
+          850
+        ]
+      ]
+    }
+  ],
+  "preview_frames": [
+    {
+      "video_id": "school_sample_2",
+      "path": "../../data/evaluation/videos/sample_2.mp4",
+      "frame_id": 2258
+    }
+  ],
+  "tracking": {
+    "mode": "slot_keyframe_translation",
+    "keyframes": "../../data/evaluation/roi/sample_2_keyframes_roi.csv",
+    "note": "주차면 키프레임의 프레임별 평균 이동량을 기준 칸에도 더한다."
+  }
+}

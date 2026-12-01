@@ -1,0 +1,58 @@
+{
+  "shared_carpark": {
+    "video_id": "shared_carpark",
+    "frame_id": 0,
+    "slots": [
+      "A07"
+    ],
+    "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+  },
+  "school_sample_2": {
+    "video_id": "school_sample_2",
+    "frame_id": 2250,
+    "slots": [
+      "A03"
+    ],
+    "how": "사용자 지목 A03. 평가 시작 프레임(310)에는 차가 있어, 화면을 보고 A03이 확실히 빈 2250번 프레임(75.0초)에서 저장한다(설치 시 미리 찍어 둔 것으로 간주). 정답 라벨은 보지 않았다.",
+    "excluded_scoring_frames": [
+      1950,
+      2550
+    ],
+    "excluded_note": "저장 프레임 앞뒤 10초(65.0~85.0초)는 학교 채점에서 뺀다."
+  },
+  "olgarose_lot_1": {
+    "video_id": "olgarose_lot_1",
+    "frame_id": 0,
+    "slots": [
+      "A06"
+    ],
+    "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+  },
+  "olgarose_lot_2": {
+    "video_id": "olgarose_lot_2",
+    "frame_id": 0,
+    "slots": [
+      "A01",
+      "B02"
+    ],
+    "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+  },
+  "ufpa_2020_0319": {
+    "video_id": "ufpa_0319_s0002",
+    "frame_id": 0,
+    "slots": [
+      "B09",
+      "B04"
+    ],
+    "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+  },
+  "ufpa_2020_0320": {
+    "video_id": "ufpa_0320_s0002",
+    "frame_id": 0,
+    "slots": [
+      "B09",
+      "A05"
+    ],
+    "how": "정답 라벨을 보지 않고 평가 시작 프레임 화면만 보고 고름"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "view_id": "shared_carpark",
+  "reference_size": [
+    1100,
+    720
+  ],
+  "slot_roi": "../roi.shared_carpark.final.json",
+  "source": {
+    "video_id": "shared_carpark",
+    "video_sha256": "f2d804e9b2e8ff7e0ae9776068a9cbc8126b6bce2e09ef6f56d3ad9c8fe84069",
+    "annotation_frame_id": 0
+  },
+  "annotation": {
+    "method": "manual_roi_pick",
+    "picked_file": "shared_carpark.reference.json",
+    "labels_used": false,
+    "review_status": "picked_by_owner"
+  },
+  "cells": [
+    {
+      "cell_id": "R1",
+      "role": "reference",
+      "vertices": [
+        [
+          625,
+          165
+        ],
+        [
+          725,
+          165
+        ],
+        [
+          725,
+          209
+        ],
+        [
+          625,
+          209
+        ]
+      ]
+    },
+    {
+      "cell_id": "R2",
+      "role": "reference",
+      "vertices": [
+        [
+          625,
+          560
+        ],
+        [
+          725,
+          560
+        ],
+        [
+          725,
+          604
+        ],
+        [
+          625,
+          604
+        ]
+      ]
+    },
+    {
+      "cell_id": "R3",
+      "role": "reference",
+      "vertices": [
+        [
+          290,
+          300
+        ],
+        [
+          380,
+          300
+        ],
+        [
+          380,
+          345
+        ],
+        [
+          290,
+          345
+        ]
+      ]
+    },
+    {
+      "cell_id": "M1",
+      "role": "probe",
+      "vertices": [
+        [
+          625,
+          360
+        ],
+        [
+          725,
+          360
+        ],
+        [
+          725,
+          404
+        ],
+        [
+          625,
+          404
+        ]
+      ]
+    },
+    {
+      "cell_id": "M2",
+      "role": "probe",
+      "vertices": [
+        [
+          290,
+          500
+        ],
+        [
+          380,
+          500
+        ],
+        [
+          380,
+          545
+        ],
+        [
+          290,
+          545
+        ]
+      ]
+    }
+  ],
+  "preview_frames": [
+    {
+      "video_id": "shared_carpark",
+      "path": "../../data/evaluation/videos/sample_1.mp4",
+      "frame_id": 0
+    }
+  ]
+}

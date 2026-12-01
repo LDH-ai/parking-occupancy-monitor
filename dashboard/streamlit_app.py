@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from parking_monitor.roi import load_roi  # noqa: E402
 from parking_monitor import live_state  # noqa: E402
-from paper import VIEWS, render_paper, render_sidebar  # noqa: E402
+from paper import VIEWS, render_paper, render_sidebar, render_video_overlay  # noqa: E402
 
 
 def setting(key):
@@ -113,7 +113,10 @@ def parking_journal():
     refresh_dashboard(st.sidebar.empty(), roi, view, source, theme, selected)
     if view == "video" and source:
         with st.container(key="parking_video"):
-            st.iframe(source, height=480, alt="카메라 01의 VDO.Ninja 실시간 영상")
+            if roi is None:
+                st.iframe(source, height=480, alt="카메라 01의 VDO.Ninja 실시간 영상")
+            else:
+                st.iframe(render_video_overlay(source, roi), height=480, alt="실시간 영상과 주차면 ROI")
 
 
 if __name__ == "__main__":

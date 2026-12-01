@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실시간 영상과 주차면 ROI</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { display: grid; place-items: center; background: #24221b; }
+  #stage {
+    --ratio: 1.777778;
+    position: relative;
+    width: min(100vw, calc(100vh * var(--ratio)));
+    height: min(100vh, calc(100vw / var(--ratio)));
+  }
+  iframe, svg { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  svg { visibility: hidden; pointer-events: none; }
+  body[data-roi="visible"] svg { visibility: visible; }
+  polygon {
+    fill: #ffffff12;
+    stroke: #fff;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 1px 1px #000);
+  }
+  text {
+    fill: #fff;
+    stroke: #151515;
+    stroke-width: .19em;
+    paint-order: stroke;
+    font: 700 $label_size system-ui, sans-serif;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  #roi-status {
+    position: absolute;
+    right: .75rem;
+    bottom: .75rem;
+    padding: .25rem .55rem;
+    border-radius: .35rem;
+    background: #1c1b18e8;
+    color: #fff;
+    font: 600 .75rem system-ui, sans-serif;
+    pointer-events: none;
+  }
+</style>
+<body data-roi="waiting">
+  <div id="stage">
+    <iframe id="viewer" title="VDO.Ninja 실시간 영상" allow="autoplay" data-source="$source"></iframe>
+    <svg id="parking-roi" viewBox="0 0 $width $height" preserveAspectRatio="none" role="img" aria-label="등록된 주차면 위치">
+      $polygons
+    </svg>
+  </div>
+  <output id="roi-status">ROI -</output>
+  <script>
+    const viewer = document.getElementById("viewer");
+    const stage = document.getElementById("stage");
+    const layer = document.getElementById("parking-roi");
+    const status = document.getElementById("roi-status");
+    const reference = layer.viewBox.baseVal;
+    const source = new URL(viewer.dataset.source);
+    const streamId = source.searchParams.get("view");
+    let pending = "";
+    let seenAt = 0;
+
+    function show(state, message) {
+      document.body.dataset.roi = state;
+      if (status.textContent !== message) status.textContent = message;
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== source.origin || event.source !== viewer.contentWindow
+          || !pending || event.data?.cib !== pending
+          || typeof event.data.frame !== "string" || !event.data.frame.startsWith("data:image/png;base64,")) return;
+      const requested = pending;
+      const image = new Image();
+      image.onload = () => {
+        if (pending !== requested) return;
+        const width = image.naturalWidth;
+        const height = image.naturalHeight;
+        if (width < 2 || height < 2) return;
+        seenAt = performance.now();
+        stage.style.setProperty("--ratio", width / height);
+        const aspectError = Math.abs(width / reference.width - height / reference.height);
+        if (aspectError > 1 / Math.min(reference.width, reference.height)) {
+          show("mismatch", "ROI - · 영상 비율 다름");
+          return;
+        }
+        show("visible", "ROI $slot_count면");
+      };
+      image.src = event.data.frame;
+    });
+
+    function requestDimensions() {
+      if (performance.now() - seenAt > 5000) show("waiting", "ROI -");
+      pending = crypto.randomUUID();
+      viewer.contentWindow.postMessage({getSnapshotByStreamID: streamId, cib: pending}, source.origin);
+    }
+
+    source.searchParams.set("iframetarget", window.origin);
+    viewer.addEventListener("load", requestDimensions);
+    viewer.src = source.href;
+    setInterval(requestDimensions, 2000);
+  </script>
+</body>
+</html>

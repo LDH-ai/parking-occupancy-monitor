@@ -3,6 +3,8 @@
 from collections import Counter, defaultdict
 from datetime import datetime
 from html import escape
+from pathlib import Path
+from string import Template
 import time
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
@@ -211,14 +213,29 @@ def render_zones(roi, states, status):
 
 def render_video(roi):
     width, height = roi["reference_size"] if roi is not None else (1280, 960)
-    resolution = f"ROI 기준 {width}×{height}" if roi is not None else "-"
     return f"""
       <div class="camera" style="--camera-ratio:{width}/{height}">
         <span class="camera-label">카메라 01</span>
-        <span class="resolution">{resolution}</span>
+        <span class="resolution">ROI -</span>
         <p>카메라 영상이 연결되면 이 자리에 표시돼요.</p>
       </div>
     """
+
+
+def render_video_overlay(source, roi):
+    width, height = roi["reference_size"]
+    polygons = []
+    for slot in roi["slots"]:
+        vertices = slot["vertices"]
+        points = " ".join(f"{x},{y}" for x, y in vertices)
+        label_x = sum(x for x, _ in vertices) / len(vertices)
+        label_y = sum(y for _, y in vertices) / len(vertices)
+        polygons.append(f'<polygon points="{points}"></polygon>'
+                        f'<text x="{label_x:g}" y="{label_y:g}">{escape(slot["slot_id"])}</text>')
+    template = Path(__file__).with_name("video_roi.html").read_text(encoding="utf-8")
+    return Template(template).substitute(source=escape(source), width=width, height=height,
+                                         polygons="\n      ".join(polygons), slot_count=len(polygons),
+                                         label_size=f"{max(12, min(width, height) * 0.035):g}px")
 
 
 def render_paper(roi, view, video_configured=False, status=None, theme="dark", selected=""):
@@ -241,6 +258,8 @@ def render_paper(roi, view, video_configured=False, status=None, theme="dark", s
     elif view == "video":
         if video_configured:
             meta = "카메라 01 · VDO.Ninja"
+            if roi is None:
+                meta += " · ROI -"
             content = ""
         else:
             content = render_video(roi)

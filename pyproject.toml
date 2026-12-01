@@ -11,12 +11,16 @@ dependencies = ["numpy>=2,<3", "opencv-python>=4.10,<5", "matplotlib>=3.9,<4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+streamlit = ["streamlit==1.67.0"]
 
 [project.scripts]
 parking-monitor = "parking_monitor.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+parking_monitor = ["live_demo.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

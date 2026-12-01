@@ -5,8 +5,11 @@ __pycache__/
 .pytest_cache/
 .env
 .env.*
+.streamlit/secrets.toml
 data/raw/*
 !data/raw/.gitkeep
+data/evaluation/videos/
+data/evaluation/roi/tracking/
 results/*
 !results/.gitkeep
 tmp/

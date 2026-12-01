@@ -1,0 +1,115 @@
+"""Streamlit entry point for the parking journal."""
+
+import json
+import math
+from pathlib import Path
+import sqlite3
+import sys
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+import cv2
+import streamlit as st
+
+APP_DIR = Path(__file__).resolve().parent
+ROOT = APP_DIR.parent
+ROI_PATH = ROOT / "configs" / "dashboard_roi.json"
+sys.path.insert(0, str(ROOT / "src"))
+
+from parking_monitor.roi import load_roi  # noqa: E402
+from parking_monitor import live_state  # noqa: E402
+from paper import VIEWS, render_paper, render_sidebar  # noqa: E402
+
+
+def setting(key):
+    try:
+        return st.secrets.get(key, "")
+    except FileNotFoundError:
+        return ""
+
+
+def video_url():
+    configured = setting("PARKING_VIEW_URL")
+    if not configured:
+        return None
+    if not isinstance(configured, str):
+        raise ValueError("PARKING_VIEW_URL에 VDO.Ninja VIEW 주소를 입력하세요.")
+    url = urlsplit(configured.strip())
+    query = parse_qsl(url.query, keep_blank_values=True)
+    views = [value for key, value in query if key == "view"]
+    if (url.scheme != "https" or url.netloc != "vdo.ninja" or url.path not in ("", "/")
+            or len(views) != 1 or not views[0].strip() or "," in views[0]):
+        raise ValueError("PARKING_VIEW_URL에 VDO.Ninja 단일 VIEW 주소를 입력하세요.")
+    query = [(key, value) for key, value in query if key not in {"cleanoutput", "noaudio"}]
+    query.extend([("cleanoutput", ""), ("noaudio", "")])
+    return urlunsplit(("https", "vdo.ninja", "/", urlencode(query), ""))
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        return None
+
+
+@st.cache_data(ttl=1, show_spinner=False)
+def load_status(url, token, database=""):
+    if not url:
+        return live_state.public_status(Path(database) if database else live_state.LIVE_DB)
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or not token:
+        raise ValueError("상태 조회 HTTPS 주소와 접근 토큰을 확인하세요.")
+    with build_opener(NoRedirect()).open(
+            Request(url, headers={"Authorization": f"Bearer {token}", "Accept": "application/json"}),
+            timeout=2) as response:
+        status = json.loads(response.read(256_000))["status"]
+    if status is None:
+        return None
+    if (not isinstance(status, dict) or not isinstance(status.get("slots"), dict) or not status["slots"]
+            or not isinstance(status.get("events"), list) or not isinstance(status.get("roi_hash"), str)
+            or not isinstance(status.get("observed"), (float, int)) or not math.isfinite(status["observed"])):
+        raise ValueError("상태 응답 형식을 확인하세요.")
+    return status
+
+
+@st.fragment(run_every=2)
+def refresh_dashboard(sidebar, roi, view, source):
+    try:
+        status = load_status(setting("PARKING_STATUS_URL"), setting("PARKING_STATUS_TOKEN"),
+                             setting("PARKING_STATUS_DB"))
+    except (KeyError, TypeError, ValueError, OSError, sqlite3.Error):
+        status = None
+    if status and roi and status["roi_hash"] != live_state.roi_identity(roi):
+        status = None
+    sidebar.html(render_sidebar(roi, view, video_configured=source is not None, status=status))
+    st.html(render_paper(roi, view, video_configured=source is not None, status=status))
+
+
+def parking_journal():
+    try:
+        roi = load_roi(ROI_PATH)
+    except FileNotFoundError:
+        roi = None
+    except (ValueError, OSError, OverflowError, cv2.error) as error:
+        st.error(f"저장소의 ROI 설정을 읽을 수 없습니다. {error}")
+        return
+
+    view = st.query_params.get("view", "overview")
+    if view not in VIEWS:
+        view = "overview"
+
+    try:
+        source = video_url()
+    except ValueError:
+        source = None
+        if view == "video":
+            st.warning("Streamlit 설정의 PARKING_VIEW_URL에 VDO.Ninja 단일 VIEW 주소를 입력하세요.")
+
+    refresh_dashboard(st.sidebar.empty(), roi, view, source)
+    if view == "video" and source:
+        with st.container(key="parking_video"):
+            st.iframe(source, height=480, alt="카메라 01의 VDO.Ninja 실시간 영상")
+
+
+if __name__ == "__main__":
+    st.set_page_config(page_title="주차 일지", layout="wide", initial_sidebar_state="auto")
+    st.html(APP_DIR / "paper.css")
+    parking_journal()

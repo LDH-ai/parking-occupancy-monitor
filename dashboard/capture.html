@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노트북 영상 수신</title>
+<style>
+  body { margin: 2rem auto; max-width: 54rem; padding: 0 1rem; background: #efede3; color: #1c1a15; font: 16px system-ui; }
+  h1 { font-size: 1.45rem; }
+  canvas { display: block; width: 100%; height: auto; border-radius: .7rem; }
+  iframe { position: fixed; width: 1280px; height: 720px; bottom: 0; right: 0; opacity: 0; pointer-events: none; }
+</style>
+<main>
+  <h1>노트북 영상 수신</h1>
+  <p id="status" role="status">송출 영상을 기다립니다.</p>
+  <canvas id="preview" aria-label="수신된 영상"></canvas>
+</main>
+<iframe id="receiver" title="VDO.Ninja 송출 수신" allow="autoplay"></iframe>
+<script>
+  const ninja = "https://vdo.ninja";
+  const status = document.getElementById("status");
+  const receiver = document.getElementById("receiver");
+  const canvas = document.getElementById("preview");
+  const context = canvas.getContext("2d");
+  const client = crypto.randomUUID();
+  let request = "", requestedAt = 0, lastFrame = 0, analyzing = false;
+
+  async function send(image) {
+    const scale = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
+    const width = Math.round(image.naturalWidth * scale);
+    const height = Math.round(image.naturalHeight * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    context.drawImage(image, 0, 0, width, height);
+    try {
+      const response = await fetch("/frame", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({client, frame: canvas.toDataURL("image/jpeg", .9)}),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      lastFrame = performance.now();
+      const slots = Object.values(data.slots);
+      status.textContent = "SQLite 기록 중 · 빈자리 " + slots.filter(slot => slot.state === "free").length
+        + " / 전체 " + slots.length;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      analyzing = false;
+    }
+  }
+
+  window.addEventListener("message", event => {
+    if (event.origin !== ninja || event.source !== receiver.contentWindow || !request
+        || event.data?.cib !== request || typeof event.data.frame !== "string"
+        || !event.data.frame.startsWith("data:image/png;base64,")) return;
+    request = "";
+    analyzing = true;
+    const image = new Image();
+    image.onload = () => send(image);
+    image.onerror = () => { analyzing = false; };
+    image.src = event.data.frame;
+  });
+
+  async function connect() {
+    const response = await fetch("/source");
+    const url = new URL((await response.json()).url);
+    const streamId = url.searchParams.get("view");
+    url.searchParams.set("cleanoutput", "");
+    url.searchParams.set("noaudio", "");
+    url.searchParams.set("iframetarget", location.origin);
+    receiver.src = url.href;
+    const start = performance.now();
+    setInterval(() => {
+      const now = performance.now();
+      if (lastFrame && now - lastFrame > 5000) {
+        status.textContent = "영상 수신이 끊겼습니다.";
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        lastFrame = 0;
+      } else if (!lastFrame && now - start > 10000 && status.textContent === "송출 영상을 기다립니다.") {
+        status.textContent = "영상이 아직 도착하지 않았습니다. 송출 상태를 확인하세요.";
+      }
+      if (!analyzing && (!request || now - requestedAt > 1500)) {
+        request = crypto.randomUUID();
+        requestedAt = now;
+        receiver.contentWindow.postMessage({getSnapshotByStreamID: streamId, cib: request}, ninja);
+      }
+    }, 250);
+  }
+  connect().catch(error => { status.textContent = error.message; });
+</script>
+</html>

@@ -73,8 +73,9 @@ def load_status(url, token, database=""):
 @st.fragment(run_every=2)
 def refresh_dashboard(sidebar, roi, view, source, theme, selected):
     try:
-        status = load_status(setting("PARKING_STATUS_URL"), setting("PARKING_STATUS_TOKEN"),
-                             setting("PARKING_STATUS_DB"))
+        # 휴대폰→서버 판정(PARKING_CAMERA_TOKEN)을 켜면 노트북 상태 주소 대신 이 서버의 SQLite를 읽는다.
+        remote = "" if setting("PARKING_CAMERA_TOKEN") else setting("PARKING_STATUS_URL")
+        status = load_status(remote, setting("PARKING_STATUS_TOKEN"), setting("PARKING_STATUS_DB"))
     except (KeyError, TypeError, ValueError, OSError, sqlite3.Error):
         status = None
     if status and roi and status["roi_hash"] != live_state.roi_identity(roi):

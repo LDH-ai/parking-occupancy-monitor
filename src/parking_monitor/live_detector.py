@@ -3,7 +3,9 @@
 from hashlib import sha256
 import json
 from math import isfinite
+import os
 from pathlib import Path
+import shutil
 from threading import Lock
 import time
 
@@ -68,7 +70,7 @@ def validate_installation(roi, installation):
     return [ids.index(slot) for slot in refs]
 
 
-def install(roi, frame, states, reference_slots, output):
+def install(roi, frame, states, reference_slots, output, replace=False):
     scale = camera_scale(roi, frame)
     rows, _ = frame_features(frame, cells_for(roi), scale=scale, margin=.05)
     values, light = normalized(rows)
@@ -83,9 +85,20 @@ def install(roi, frame, states, reference_slots, output):
     validate_installation(roi, configuration)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("x", encoding="utf-8") as handle:
-        json.dump(configuration, handle, ensure_ascii=False, indent=2, allow_nan=False)
-        handle.write("\n")
+    if not replace:
+        with output.open("x", encoding="utf-8") as handle:
+            json.dump(configuration, handle, ensure_ascii=False, indent=2, allow_nan=False)
+            handle.write("\n")
+        return configuration
+    # 재보정: 이전 설치 설정을 시각 붙은 사본으로 남기고 새 설정으로 원자적으로 교체한다.
+    if output.exists():
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        shutil.copy2(output, output.with_name(f"{output.stem}.{stamp}{output.suffix}"))
+    temporary = output.with_suffix(output.suffix + ".tmp")
+    temporary.write_text(json.dumps(configuration, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                         encoding="utf-8")
+    os.replace(temporary, output)
+    return configuration
 
 
 class LiveDetector:
@@ -111,6 +124,8 @@ class LiveDetector:
         self.detector = StoredStream(cells_for(roi), reference, PARAMS, initial)
         if not current:
             self.detector.anchor[:] = installation["anchors"]
+        live_state.start(database, self.identity, self.roi_hash, time.time(), self.detector.reference,
+                         self.reference_updated)
 
     def process(self, frame, client):
         scale = camera_scale(self.roi, frame)

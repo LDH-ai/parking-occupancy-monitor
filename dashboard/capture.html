@@ -42,6 +42,10 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       lastFrame = performance.now();
+      if (data.setup_required) {
+        status.textContent = "영상 수신 중 · ROI와 처음 상태 설치 대기";
+        return;
+      }
       const slots = Object.values(data.slots);
       status.textContent = "SQLite 기록 중 · 빈자리 " + slots.filter(slot => slot.state === "free").length
         + " / 전체 " + slots.length;

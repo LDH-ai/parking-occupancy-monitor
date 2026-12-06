@@ -7,7 +7,7 @@ def test_empty_dashboard_displays_unverified_placeholders():
     overview = render_paper(None, "overview")
     sidebar = render_sidebar(None, "overview")
 
-    assert '<div class="headline">-</div>' in overview
+    assert '<div class="headline"><span class="waiting" style="">-</span></div>' in overview
     assert 'class="free-count"' not in overview
     assert '<li>' not in overview
     assert 'role="listitem"' not in overview
@@ -32,13 +32,13 @@ def test_dashboard_displays_counts_only_from_current_confirmed_states():
     }
 
     overview = render_paper(None, "overview", status=snapshot)
-    assert '<span class="free-count">1</span>' in overview
+    assert 'aria-label="1"' in overview and 'class="digit" style="--to:1"' in overview
     assert 'aria-label="A02 -"' in overview
     assert "오늘 기록된 상태 변화가 없습니다." in overview
     unavailable = {**snapshot, "slots": {"A02": snapshot["slots"]["A02"]}}
-    assert '<div class="headline">-</div>' in render_paper(None, "overview", status=unavailable)
+    assert '<div class="headline"><span class="waiting" style="">-</span></div>' in render_paper(None, "overview", status=unavailable)
     stale = {**snapshot, "observed": now - 30}
-    assert '<div class="headline">-</div>' in render_paper(None, "overview", status=stale)
+    assert '<div class="headline"><span class="waiting" style="">-</span></div>' in render_paper(None, "overview", status=stale)
     assert '점수 -' in render_paper(None, "zones", status=stale)
     assert '<p class="empty">-</p>' in render_paper(None, "events", status=stale)
 
@@ -63,17 +63,36 @@ def live_snapshot(states, events=()):
             "events": [{"observed": now - i, "slot": slot, "state": state} for i, (slot, state) in enumerate(events)]}
 
 
-def test_vacancy_rotates_only_when_the_count_changes():
+def test_vacancy_rolls_only_the_digits_that_change():
     motion = {}
     first = render_paper(None, "overview", status=live_snapshot({"A01": "free", "A02": "occupied"}), motion=motion)
-    assert 'free-count rise' in first and 'class="occupied grow"' in first        # 첫 화면: 떠오르고 막대가 자람
+    assert 'class="digit rise"' in first and 'class="occupied grow"' in first   # 첫 화면: 떠오르고 막대가 자람
+    assert 'paper theme-dark enter' in first
     same = render_paper(None, "overview", status=live_snapshot({"A01": "free", "A02": "occupied"}), motion=motion)
-    assert "rotator" not in same and "rise" not in same and " grow" not in same  # 그대로면 움직이지 않음
+    assert "digit roll" not in same and "digit rise" not in same and " grow" not in same and " enter" not in same
     more = render_paper(None, "overview", status=live_snapshot({"A01": "free", "A02": "free"}), motion=motion)
-    assert "roll-up" in more and "<span>1</span><span>2</span>" in more
-    assert "--from:50.0000%;--to:0.0000%" in more
+    assert 'class="digit roll" style="--to:2;--from:1"' in more
+    assert "--from:50.0000%;--to:0.0000%" in more and 'slot free from-occupied' in more
     fewer = render_paper(None, "overview", status=live_snapshot({"A01": "occupied", "A02": "free"}), motion=motion)
-    assert "roll-down" in fewer and "<span>1</span><span>2</span>" in fewer
+    assert 'class="digit roll" style="--to:1;--from:2"' in fewer and 'slot occupied from-free' in fewer
+
+
+def test_digit_count_change_opens_and_closes_columns():
+    from dashboard.paper import rotator
+    grow = rotator(9, 10)
+    assert 'class="digit enter" style="--to:1;--from:0"' in grow and 'class="digit roll" style="--to:0;--from:9"' in grow
+    shrink = rotator(10, 9)
+    assert 'class="digit leave" style="--to:1;--from:1"' in shrink and 'class="digit roll" style="--to:9;--from:0"' in shrink
+
+
+def test_ring_fills_from_previous_share():
+    motion = {}
+    first = render_sidebar(None, "overview", status=live_snapshot({"A01": "occupied", "A02": "free"}), motion=motion)
+    assert 'class="ring fill"' in first and "--occupied-from:0.0000%" in first
+    same = render_sidebar(None, "overview", status=live_snapshot({"A01": "occupied", "A02": "free"}), motion=motion)
+    assert 'class="ring"' in same
+    changed = render_sidebar(None, "overview", status=live_snapshot({"A01": "occupied", "A02": "occupied"}), motion=motion)
+    assert "--occupied-from:50.0000%" in changed
 
 
 def test_only_new_journal_rows_slide_in():
@@ -85,7 +104,7 @@ def test_only_new_journal_rows_slide_in():
     assert 'class="new"' not in repeat and 'class="intro"' not in repeat    # 같은 기록은 그대로
     status["events"].insert(0, {"observed": time() + 1, "slot": "A02", "state": "free"})
     added = render_paper(None, "overview", status=status, motion=motion)
-    assert added.count('class="new"') == 1 and "<li class=\"new\"><time>" in added
+    assert added.count('class="new"') == 1 and "<li class=\"new\"><div class=\"row\"><time>" in added
 
 
 def test_live_dot_follows_video_connection():

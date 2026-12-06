@@ -97,7 +97,7 @@ def refresh_dashboard(sidebar, roi, view, source, theme, selected):
     # 화면은 매초 다시 그려지므로, 이 세션에서 직전에 보여준 값을 기억해 바뀐 곳만 움직인다.
     motion = st.session_state.setdefault("parking_motion", {})
     sidebar.html(render_sidebar(roi, view, status=status, theme=theme, video_live=video_live,
-                                source="휴대폰" if shared is not None else "노트북"))
+                                source="휴대폰" if shared is not None else "노트북", motion=motion))
     st.html(render_paper(roi, view, video_configured=source is not None, status=status, theme=theme,
                          selected=selected, motion=motion, server_video=video_live))
     if view == "video" and video_live:

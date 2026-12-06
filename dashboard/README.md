@@ -2,7 +2,7 @@
 
 ## 기본: Community Cloud에서 처리(휴대폰 카메라 → 서버 판정)
 
-카메라 휴대폰이 운영자 주소 `https://<앱>.streamlit.app/?view=camera&key=<토큰>`을 열면 WebRTC(streamlit-webrtc)로 영상을 서버에 보낸다. 서버는 앱 전체에서 하나뿐인 검출기(`st.cache_resource`)로 초당 5프레임을 D 방식(S 단독)으로 판정해 컨테이너의 SQLite에 쓰고, 관람객은 key 없는 기본 주소(고정 QR)에서 결과만 본다. 영상은 관람객에게 보내지 않는다. 두 번째 휴대폰은 첫 휴대폰이 5초 이상 끊길 때까지 거부된다.
+카메라 휴대폰이 운영자 주소 `https://<앱>.streamlit.app/?view=camera&key=<토큰>`을 열면 WebRTC(streamlit-webrtc)로 영상을 서버에 보낸다. 서버는 앱 전체에서 하나뿐인 검출기(`st.cache_resource`)로 초당 5프레임을 D 방식(S 단독)으로 판정해 컨테이너의 SQLite에 쓰고, 관람객은 key 없는 기본 주소(고정 QR)에서 결과를 보고, **실시간 영상** 탭에서 서버가 받은 휴대폰 영상(칸 상태 색 포함)을 1초마다 본다. 영상이 5초 안에 들어오면 사이드바 LIVE 옆에 초록 점이 켜진다. 두 번째 휴대폰은 첫 휴대폰이 5초 이상 끊길 때까지 거부된다.
 
 Cloud Secrets 예시(값은 Git에 넣지 않는다):
 

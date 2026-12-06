@@ -54,3 +54,43 @@ def test_video_overlay_uses_saved_roi_coordinates_and_escapes_labels():
     assert '<text x="270" y="310">A&lt;1</text>' in html
     assert 'data-source="https://vdo.ninja/?view=demo&amp;noaudio="' in html
     assert '<body data-roi="waiting">' in html
+
+
+def live_snapshot(states, events=()):
+    now = time()
+    return {"roi_hash": "x", "alive": now, "observed": now, "reference_updated": now,
+            "slots": {slot: {"zone": "A", "state": state, "score": 1.0} for slot, state in states.items()},
+            "events": [{"observed": now - i, "slot": slot, "state": state} for i, (slot, state) in enumerate(events)]}
+
+
+def test_vacancy_rotates_only_when_the_count_changes():
+    motion = {}
+    first = render_paper(None, "overview", status=live_snapshot({"A01": "free", "A02": "occupied"}), motion=motion)
+    assert 'free-count rise' in first and 'class="occupied grow"' in first        # 첫 화면: 떠오르고 막대가 자람
+    same = render_paper(None, "overview", status=live_snapshot({"A01": "free", "A02": "occupied"}), motion=motion)
+    assert "rotator" not in same and "rise" not in same and " grow" not in same  # 그대로면 움직이지 않음
+    more = render_paper(None, "overview", status=live_snapshot({"A01": "free", "A02": "free"}), motion=motion)
+    assert "roll-up" in more and "<span>1</span><span>2</span>" in more
+    assert "--from:50.0000%;--to:0.0000%" in more
+    fewer = render_paper(None, "overview", status=live_snapshot({"A01": "occupied", "A02": "free"}), motion=motion)
+    assert "roll-down" in fewer and "<span>1</span><span>2</span>" in fewer
+
+
+def test_only_new_journal_rows_slide_in():
+    motion = {}
+    status = live_snapshot({"A01": "free", "A02": "free"}, [("A01", "free")])
+    first = render_paper(None, "overview", status=status, motion=motion)
+    assert '<li class="intro"' in first                                     # 첫 화면: 차례로 나타남
+    repeat = render_paper(None, "overview", status=status, motion=motion)
+    assert 'class="new"' not in repeat and 'class="intro"' not in repeat    # 같은 기록은 그대로
+    status["events"].insert(0, {"observed": time() + 1, "slot": "A02", "state": "free"})
+    added = render_paper(None, "overview", status=status, motion=motion)
+    assert added.count('class="new"') == 1 and "<li class=\"new\"><time>" in added
+
+
+def test_live_dot_follows_video_connection():
+    assert "live-dot" in render_sidebar(None, "overview", video_live=True)
+    assert "live-dot" not in render_sidebar(None, "overview", video_live=False)
+    assert "휴대폰에서 수신 중" in render_sidebar(None, "overview", video_live=True, source="휴대폰")
+    waiting = render_paper(None, "video", server_video=False)
+    assert "휴대폰 카메라 송출이 시작되면" in waiting and "연결 대기" in waiting

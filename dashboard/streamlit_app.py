@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import sqlite3
 import sys
+import time
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -70,8 +71,17 @@ def load_status(url, token, database=""):
     return status
 
 
-@st.fragment(run_every=2)
+def cloud_processor():
+    """휴대폰→서버 판정(PARKING_CAMERA_TOKEN)을 쓰면 카메라 화면과 같은 서버 판정기를 돌려준다."""
+    if not setting("PARKING_CAMERA_TOKEN") or not (APP_DIR / "camera_page.py").is_file():
+        return None
+    from camera_page import processor
+    return processor()
+
+
+@st.fragment(run_every=1)
 def refresh_dashboard(sidebar, roi, view, source, theme, selected):
+    shared = cloud_processor()
     try:
         # 휴대폰→서버 판정(PARKING_CAMERA_TOKEN)을 켜면 노트북 상태 주소 대신 이 서버의 SQLite를 읽는다.
         remote = "" if setting("PARKING_CAMERA_TOKEN") else setting("PARKING_STATUS_URL")
@@ -80,9 +90,21 @@ def refresh_dashboard(sidebar, roi, view, source, theme, selected):
         status = None
     if status and roi and status["roi_hash"] != live_state.roi_identity(roi):
         status = None
-    sidebar.html(render_sidebar(roi, view, status=status, theme=theme))
+    video_live = None
+    if shared is not None:
+        seen = shared.last_frame_at
+        video_live = seen is not None and 0 <= time.time() - seen <= live_state.STALE_AFTER
+    # 화면은 매초 다시 그려지므로, 이 세션에서 직전에 보여준 값을 기억해 바뀐 곳만 움직인다.
+    motion = st.session_state.setdefault("parking_motion", {})
+    sidebar.html(render_sidebar(roi, view, status=status, theme=theme, video_live=video_live,
+                                source="휴대폰" if shared is not None else "노트북"))
     st.html(render_paper(roi, view, video_configured=source is not None, status=status, theme=theme,
-                         selected=selected))
+                         selected=selected, motion=motion, server_video=video_live))
+    if view == "video" and video_live:
+        frame = shared.overlay_jpeg()
+        if frame:
+            with st.container(key="server_video"):
+                st.image(frame, caption="휴대폰 카메라 · 칸 색: 녹색 빈자리 · 적색 점유 · 황색 보류", width="stretch")
 
 
 def parking_journal():
@@ -103,7 +125,8 @@ def parking_journal():
         view = "overview"
 
     try:
-        source = video_url()
+        # 휴대폰 영상을 서버가 받는 경우에는 VDO.Ninja 대신 그 영상을 쓴다.
+        source = None if cloud_processor() is not None else video_url()
     except ValueError:
         source = None
         if view == "video":

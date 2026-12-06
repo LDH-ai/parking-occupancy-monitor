@@ -54,9 +54,10 @@ def has_confirmed(states):
     return any(state in ("free", "occupied") for state in states.values())
 
 
-def render_sidebar(roi, view, status=None, theme="dark"):
+def render_sidebar(roi, view, status=None, theme="dark", video_live=None, source="노트북"):
     states = slot_states(roi, status)
     measured = is_live(status)
+    video_live = measured if video_live is None else video_live
     available = has_confirmed(states)
     counts = Counter(states.values())
     total = len(states)
@@ -70,7 +71,7 @@ def render_sidebar(roi, view, status=None, theme="dark"):
     details = f'빈 칸 {counts["free"]}' if available else "빈 칸 -"
     if available and counts["unknown"]:
         details += f' · 보류 {counts["unknown"]}'
-    camera_status = "노트북에서 수신 중" if measured else "-"
+    camera_status = f"{source}에서 수신 중" if measured or video_live else "-"
     analysis = "판정 중" if measured else "-"
     if status and not measured:
         alive = status.get("alive")
@@ -81,8 +82,10 @@ def render_sidebar(roi, view, status=None, theme="dark"):
     links = []
     for key, (title, tag) in VIEWS.items():
         current = ' aria-current="page"' if view == key else ""
-        links.append(f'<a href="{page_link(key, theme)}" target="_self"{current}>'
-                     f'<strong>{title}</strong><small>{tag}</small></a>')
+        dot = ('<i class="live-dot" aria-hidden="true"></i>' if key == "video" and video_live else "")
+        hint = ' aria-label="실시간 영상 연결됨"' if dot else ""
+        links.append(f'<a href="{page_link(key, theme)}" target="_self"{current}{hint}>'
+                     f'<strong>{title}</strong><small>{dot}{tag}</small></a>')
     return f"""
       <div class="paper rail theme-{theme}" lang="ko">
         <div class="rail-card rail-brand">
@@ -109,25 +112,67 @@ def render_sidebar(roi, view, status=None, theme="dark"):
     """
 
 
-def render_events(events, current, detailed=False):
+def render_events(events, current, detailed=False, motion=None):
+    """motion이 있으면 처음 화면은 차례로 나타나고, 이후 새로 생긴 기록만 미끄러져 들어온다."""
     if not events:
         message = "오늘 기록된 상태 변화가 없습니다." if current else "-"
         return f'<p class="empty">{message}</p>'
+    keys = [event[3] if len(event) > 3 else event[:3] for event in events]
+    seen = motion.get("events") if motion is not None else None
     rows = []
-    for time, slot, state in events:
+    for index, ((time, slot, state, *_), key) in enumerate(zip(events, keys)):
         pill = f'<span class="pill {state}">{EVENT_LABELS[state]}</span>' if detailed else ""
-        rows.append(f"<li><time>{time}</time><strong>{escape(slot)}</strong><p>{DESCRIPTIONS[state]}</p>{pill}</li>")
+        style = ""
+        if motion is None:
+            css = ""
+        elif seen is None:
+            css, style = ' class="intro"', f' style="animation-delay:{index * 70}ms"'
+        else:
+            css = ' class="new"' if key not in seen else ""
+        rows.append(f"<li{css}{style}><time>{time}</time><strong>{escape(slot)}</strong>"
+                    f"<p>{DESCRIPTIONS[state]}</p>{pill}</li>")
+    if motion is not None:
+        motion["events"] = set(keys) | (seen or set())
     return f"<ol>{''.join(rows)}</ol>"
 
 
-def render_overview(states, events, measured, status, theme, selected):
+def rotator(previous, value):
+    """빈자리 수 단어 로테이터: 값이 바뀌면 이전 값이 밀려나고 새 값이 굴러 들어온다."""
+    text = escape(str(value))
+    if previous is None:
+        return f'<span class="free-count rise">{text}</span>'
+    if previous == value:
+        return f'<span class="free-count">{text}</span>'
+    old = escape(str(previous))
+    up = value > previous
+    first, second = (old, text) if up else (text, old)
+    return (f'<span class="free-count rotator {"roll-up" if up else "roll-down"}" aria-label="{text}">'
+            f'<span class="ghost" aria-hidden="true">{text}</span>'
+            f'<span class="rotor" aria-hidden="true"><span>{first}</span><span>{second}</span></span></span>')
+
+
+def bar_span(state, share, previous):
+    """막대 한 구간. 이전 비율과 다르면 이전 너비에서 새 너비로 부드럽게 바뀐다."""
+    animate = previous is not None and abs(previous - share) > 1e-9
+    motion = f";--from:{previous:.4%};--to:{share:.4%}" if animate else ""
+    css = f"{state} grow" if animate else state
+    return f'<span class="{css}" style="width:{share:.4%}{motion}"></span>'
+
+
+def render_overview(states, events, measured, status, theme, selected, motion=None):
     counts = Counter(states.values())
     slot_ids = list(states)
     total = len(slot_ids)
     free, occupied, unknown = (counts[state] for state in LABELS)
     available = has_confirmed(states)
     if available:
-        headline = f'<span class="free-count">{free}</span> <span class="unit">곳</span>'
+        if motion is None:
+            number, unit = f'<span class="free-count">{free}</span>', "unit"
+        else:
+            previous = motion.get("free") if motion.get("ready") else None
+            number = rotator(previous, free)
+            unit = "unit rise-late" if previous is None else "unit"
+        headline = f'{number} <span class="{unit}">곳</span>'
         remainder = (f'<strong>{unknown}면</strong>은 판정을 보류했어요.' if unknown
                      else f'<strong>{free}면</strong>이 비어 있어요.')
         summary = (f'전체 <strong>{total}면</strong> 가운데 <strong>{occupied}면</strong>에 차가 있고, '
@@ -151,11 +196,14 @@ def render_overview(states, events, measured, status, theme, selected):
         detail = f'{escape(selected)} · {label} · 점수 {f"{score:.2f}" if score is not None else "-"}'
     hold_legend = '<span class="unknown">보류</span>' if available and unknown else ""
     order = escape(f"{slot_ids[0]} → {slot_ids[-1]}" if total > 1 else (slot_ids[0] if total else "-"))
-    chart = (f'<div class="bar" aria-hidden="true"><span class="occupied" style="width:{occupied / total:.4%}"></span>'
-             f'<span class="unknown" style="width:{unknown / total:.4%}"></span></div>'
+    shares = (occupied / total, unknown / total) if total else (0, 0)
+    before = (motion.get("bar") if motion.get("ready") else (0.0, 0.0)) if motion is not None else (None, None)
+    before = before or (0.0, 0.0)
+    chart = (f'<div class="bar" aria-hidden="true">{bar_span("occupied", shares[0], before[0])}'
+             f'{bar_span("unknown", shares[1], before[1])}</div>'
              f'<div class="legend"><span class="occupied">점유</span>{hold_legend}<span>빈 칸</span></div>'
              if available else '<div class="bar bar-unavailable" aria-hidden="true"></div>')
-    return f"""
+    html = f"""
         <div class="columns">
           <section aria-label="빈자리 요약">
             <h2 class="summary-label">지금 바로 댈 수 있는 자리</h2>
@@ -169,10 +217,14 @@ def render_overview(states, events, measured, status, theme, selected):
               <div class="slots" style="--columns:{max(1, min(total, 7))}" role="list">{''.join(tiles)}</div>
               <p class="slot-detail" aria-live="polite">{detail}</p>
             </section>
-            <section class="journal" aria-label="오늘의 기록"><h2>오늘의 기록</h2>{render_events(events[:4], measured)}</section>
+            <section class="journal" aria-label="오늘의 기록"><h2>오늘의 기록</h2>{render_events(events[:4], measured, motion=motion)}</section>
           </div>
         </div>
     """
+    if motion is not None:
+        motion.update(ready=True, free=free if available else None,
+                      bar=(occupied / total, unknown / total) if available and total else None)
+    return html
 
 
 def render_zones(roi, states, status):
@@ -211,13 +263,13 @@ def render_zones(roi, states, status):
     return '<p class="zone-note">점수는 설치 시 저장한 빈자리 기준과 비교한 값입니다.</p>' + "".join(sections)
 
 
-def render_video(roi):
+def render_video(roi, waiting="카메라 영상이 연결되면 이 자리에 표시돼요."):
     width, height = roi["reference_size"] if roi is not None else (1280, 960)
     return f"""
       <div class="camera" style="--camera-ratio:{width}/{height}">
         <span class="camera-label">카메라 01</span>
         <span class="resolution">ROI -</span>
-        <p>카메라 영상이 연결되면 이 자리에 표시돼요.</p>
+        <p>{waiting}</p>
       </div>
     """
 
@@ -238,7 +290,9 @@ def render_video_overlay(source, roi):
                                          label_size=f"{max(12, min(width, height) * 0.035):g}px")
 
 
-def render_paper(roi, view, video_configured=False, status=None, theme="dark", selected=""):
+def render_paper(roi, view, video_configured=False, status=None, theme="dark", selected="", motion=None,
+                 server_video=None):
+    """server_video: None=서버 영상 미사용, True=휴대폰 영상 수신 중, False=수신 대기."""
     measured = is_live(status)
     states = slot_states(roi, status)
     clock = datetime.now(SEOUL)
@@ -247,16 +301,21 @@ def render_paper(roi, view, video_configured=False, status=None, theme="dark", s
         for event in status["events"]:
             when = datetime.fromtimestamp(event["observed"], SEOUL)
             if when.date() == clock.date() and event["slot"] in states:
-                events.append((when.strftime("%H:%M"), event["slot"], event["state"]))
+                events.append((when.strftime("%H:%M"), event["slot"], event["state"],
+                               (event["observed"], event["slot"], event["state"])))
     updated = datetime.fromtimestamp(status["observed"], SEOUL).strftime("%H:%M:%S") if measured else None
     meta = f"{clock:%Y.%m.%d} · 카메라 01 · " + (f"{updated} 기준" if updated else "판정 대기 · 마지막 갱신 -")
     title = "주차 일지" if view == "overview" else VIEWS[view][0]
     if view == "zones":
         content = render_zones(roi, states, status)
     elif view == "events":
-        content = f'<section class="journal detailed" aria-label="{title}">{render_events(events, measured, detailed=True)}</section>'
+        content = (f'<section class="journal detailed" aria-label="{title}">'
+                   f'{render_events(events, measured, detailed=True, motion=motion)}</section>')
     elif view == "video":
-        if video_configured:
+        if server_video is not None:
+            meta = "카메라 01 · 휴대폰 실시간" if server_video else "카메라 01 · 연결 대기"
+            content = "" if server_video else render_video(roi, "휴대폰 카메라 송출이 시작되면 이 자리에 표시돼요.")
+        elif video_configured:
             meta = "카메라 01 · VDO.Ninja"
             if roi is None:
                 meta += " · ROI -"
@@ -264,7 +323,7 @@ def render_paper(roi, view, video_configured=False, status=None, theme="dark", s
         else:
             content = render_video(roi)
     else:
-        content = render_overview(states, events, measured, status, theme, selected)
+        content = render_overview(states, events, measured, status, theme, selected, motion=motion)
     next_theme = "dark" if theme == "light" else "light"
     toggle_label = "다크 모드로 전환" if next_theme == "dark" else "라이트 모드로 전환"
     symbol = "☾" if next_theme == "dark" else "☼"

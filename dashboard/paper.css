@@ -9,7 +9,9 @@
   --nav: #26241f;
   --track: #38352f;
   --hold: #9c968a;
-  --accent: #e3ad57;
+  --accent: #ff5f4a;
+  --accent-soft: rgba(255, 95, 74, .16);
+  --live: #3ddc84;
 }
 
 :root:has(.paper.theme-light) {
@@ -23,7 +25,9 @@
   --nav: #f2efe5;
   --track: #e2dccc;
   --hold: #777165;
-  --accent: #92510b;
+  --accent: #c3261a;
+  --accent-soft: rgba(195, 38, 26, .1);
+  --live: #18a058;
 }
 
 [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
@@ -79,7 +83,8 @@
   line-height: 1;
 }
 .paper.theme-light .theme-button { background: var(--ink); color: var(--paper); }
-.paper .theme-button:hover, .paper .theme-button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.paper .theme-button:hover, .paper .theme-button:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.paper .paper-header { border-bottom-color: var(--accent); }
 .paper .columns { display: grid; grid-template-columns: minmax(0, .68fr) minmax(0, 1fr); gap: clamp(1.25rem, 3.1vw, 2.5rem); }
 .paper .summary-label { color: var(--muted); font-weight: 450; font-size: .9rem; }
 .paper .headline {
@@ -129,7 +134,7 @@
   background: repeating-linear-gradient(135deg, transparent 0 4px, var(--track) 4px 6px);
 }
 .paper .slot:hover, .paper .slot:focus-visible, .paper .slot[aria-current="true"] {
-  outline: 1px solid var(--ink);
+  outline: 1px solid var(--accent);
   outline-offset: 2px;
 }
 .paper .slot-detail { margin-top: .65rem; min-height: 1.3em; color: var(--muted); font: .78rem/1.4 monospace; }
@@ -185,7 +190,7 @@
   flex: 0 0 5rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: conic-gradient(var(--ink) 0 var(--occupied), var(--hold) var(--occupied) var(--hold-end), var(--track) var(--hold-end));
+  background: conic-gradient(var(--accent) 0 var(--occupied), var(--hold) var(--occupied) var(--hold-end), var(--track) var(--hold-end));
   padding: .48rem;
 }
 .paper .ring > div { display: grid; align-content: center; justify-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--card); }
@@ -211,8 +216,8 @@
 }
 .paper .rail-links a small { color: var(--muted); font-size: .67rem; }
 .paper .rail-links a:hover, .paper .rail-links a:focus-visible { box-shadow: inset 0 0 0 1px var(--muted); }
-.paper .rail-links a[aria-current="page"] { background: var(--ink); color: var(--paper); }
-.paper .rail-links a[aria-current="page"] small { color: var(--paper); opacity: .78; }
+.paper .rail-links a[aria-current="page"] { background: var(--accent); color: #fff; }
+.paper .rail-links a[aria-current="page"] small { color: #fff; opacity: .85; }
 .paper .system dl { margin: 0 .35rem; font-size: .74rem; color: var(--muted); }
 .paper .system dl div { display: flex; justify-content: space-between; gap: .5rem; padding: .22rem 0; }
 .paper .system dd { margin: 0; color: var(--ink); }
@@ -303,4 +308,74 @@
   [data-testid="stMainBlockContainer"] { padding-top: 3.6rem; }
   .paper .journal li { grid-template-columns: 3rem 2.8rem minmax(0, 1fr); }
   .paper .detailed li { grid-template-columns: 2.5rem 2.4rem minmax(0, 1fr) auto; gap: .25rem; }
+}
+
+/* ---------- 실시간 표시와 움직임 ---------- */
+.paper .rail-links a small { display: inline-flex; align-items: center; gap: .38rem; }
+.paper .live-dot {
+  position: relative;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 0 var(--live);
+  animation: live-pulse 1.8s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 65%, transparent); }
+  70% { box-shadow: 0 0 0 .42rem color-mix(in srgb, var(--live) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* 빈자리 수: 단어 로테이터 */
+.paper .free-count { display: inline-block; }
+.paper .rotator { position: relative; clip-path: inset(0 -1em); }
+.paper .rotator .ghost { visibility: hidden; }
+.paper .rotator .rotor { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; }
+.paper .rotator .rotor span { display: block; height: 1em; line-height: 1; }
+.paper .roll-up .rotor { animation: roll-up .68s cubic-bezier(.22, 1, .36, 1) both; }
+.paper .roll-down .rotor { animation: roll-down .68s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes roll-up {
+  0% { transform: translateY(0); filter: blur(0); }
+  45% { filter: blur(2.5px); }
+  100% { transform: translateY(-1em); filter: blur(0); }
+}
+@keyframes roll-down {
+  0% { transform: translateY(-1em); filter: blur(0); }
+  45% { filter: blur(2.5px); }
+  100% { transform: translateY(0); filter: blur(0); }
+}
+.paper .rise { animation: rise .7s cubic-bezier(.22, 1, .36, 1) both; }
+.paper .rise-late { display: inline-block; animation: rise .7s .12s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(.3em); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* 점유 막대: 이전 비율에서 새 비율로 */
+.paper .bar span { display: block; height: 100%; }
+.paper .bar .occupied { background: var(--accent); }
+.paper .legend .occupied::before { background: var(--accent); border-color: var(--accent); }
+.paper .bar .grow { animation: bar-grow .7s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes bar-grow { from { width: var(--from); } to { width: var(--to); } }
+
+/* 오늘의 기록: 처음엔 차례로, 이후엔 새 기록만 */
+.paper .journal li.intro { animation: row-fade .5s ease-out both; }
+@keyframes row-fade { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: none; } }
+.paper .journal li.new { animation: row-in .65s cubic-bezier(.22, 1, .36, 1) both; overflow: hidden; }
+.paper .journal li.new strong { animation: accent-fade .7s ease-out both; }
+@keyframes accent-fade { from { color: var(--accent); } to { color: var(--ink); } }
+@keyframes row-in {
+  0% { max-height: 0; min-height: 0; padding-block: 0; opacity: 0; transform: translateY(-.6rem); background: var(--accent-soft); }
+  60% { max-height: 3rem; opacity: 1; transform: none; background: var(--accent-soft); }
+  100% { max-height: 3rem; background: transparent; }
+}
+
+/* 휴대폰 실시간 영상 */
+.st-key-server_video img { border-radius: 1rem; background: #24221b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper .live-dot, .paper .rise, .paper .rise-late, .paper .roll-up .rotor, .paper .roll-down .rotor,
+  .paper .bar .grow, .paper .journal li.intro, .paper .journal li.new { animation: none; }
+  .paper .roll-up .rotor { transform: translateY(-1em); }
 }

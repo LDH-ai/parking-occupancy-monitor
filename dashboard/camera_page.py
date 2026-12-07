@@ -99,7 +99,7 @@ def show_summary_body(shared):
     if summary["last_error"]:
         st.error(f"판정 오류: {summary['last_error']}")
     age = time.time() - summary["last_frame_at"] if summary["last_frame_at"] else None
-    states = [item["state"] for item in summary["slots"].values()]
+    states = [item["state"] for item in summary["slots"].values() if not item.get("reference_only")]
     st.write(f"받은 프레임 {summary['received']} · 판정 {summary['processed']} · "
              f"마지막 판정 {'—' if age is None else f'{age:.1f}초 전'} · "
              f"빈자리 {states.count('free')} / 점유 {states.count('occupied')} / 보류 {states.count('unknown')}")
@@ -124,15 +124,21 @@ def admin_view():
         st.error(f"ROI를 읽을 수 없습니다: {error}")
     if roi is not None:
         ids = [slot["slot_id"] for slot in roi["slots"]]
+        # 기준 전용 영역은 주차면이 아니라 늘 빈 바닥이므로 처음 상태를 묻지 않고 빈자리로 둔다.
+        spare = [slot["slot_id"] for slot in roi["slots"] if slot.get("reference_only") is True]
+        parking = [slot_id for slot_id in ids if slot_id not in spare]
         with st.form("install_from_frame"):
             st.markdown("**현재 프레임으로 설치**")
-            columns = st.columns(min(len(ids), 7))
-            states = {}
-            for index, slot_id in enumerate(ids):
+            columns = st.columns(min(len(parking), 7))
+            states = dict.fromkeys(spare, "free")
+            for index, slot_id in enumerate(parking):
                 with columns[index % len(columns)]:
                     choice = st.radio(slot_id, ["빈자리", "점유"], key=f"state_{slot_id}")
                     states[slot_id] = "free" if choice == "빈자리" else "occupied"
-            references = st.multiselect("빈 기준 칸(지금 확실히 비어 있는 칸, 1개 이상)", ids, key="reference_slots")
+            help_text = (f"만차라 빈 주차면이 없으면 기준 전용 영역({', '.join(spare)})을 고르세요. "
+                         "그 영역에 사람·물건이 없을 때 설치하세요.") if spare else None
+            references = st.multiselect("빈 기준 칸(지금 확실히 비어 있는 칸, 1개 이상)", ids, key="reference_slots",
+                                        help=help_text)
             if st.form_submit_button("현재 프레임으로 설치", type="primary"):
                 try:
                     shared.install_from_frame(states, references)

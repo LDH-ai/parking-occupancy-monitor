@@ -17,6 +17,7 @@ from experiment_v4.online import FREE, HOLD, OCCUPIED, REFERENCE_FLOOR
 from experiment_v4.stored import StoredParams, StoredStream
 
 from . import live_state
+from .live_state import is_reference_only
 
 
 PARAMS = StoredParams(k=1, b=.5, e=.5, h=2, feature="S", initial="installer", anchor_floor=1)
@@ -51,6 +52,8 @@ def validate_installation(roi, installation):
     if not isinstance(installation, dict) or installation.get("roi_hash") != live_state.roi_identity(roi):
         raise ValueError("설치 데이터가 현재 ROI와 일치하지 않습니다.")
     ids = [slot["slot_id"] for slot in roi["slots"]]
+    if all(is_reference_only(slot) for slot in roi["slots"]):
+        raise ValueError("기준 전용이 아닌 주차면이 하나 이상 있어야 합니다.")
     states = installation.get("initial_states")
     refs = installation.get("reference_slots")
     anchors = installation.get("anchors")
@@ -145,11 +148,16 @@ class LiveDetector:
             scores = values / self.detector.reference
             slots = {slot["slot_id"]: {"zone": slot["zone"], "state": NAMES[state], "score": float(score)}
                      for slot, state, score in zip(self.roi["slots"], states, scores)}
+            # 기준 전용 영역(정자 앞 바닥 등)은 주차면이 아니므로 SQLite·관람객 화면·입출차 기록에 넣지 않는다.
+            reference_only = {slot["slot_id"] for slot in self.roi["slots"] if is_reference_only(slot)}
+            public = {slot: item for slot, item in slots.items() if slot not in reference_only}
             events = [(slot["slot_id"], NAMES[state]) for slot, state, before in zip(self.roi["slots"], states, previous)
-                      if before in (FREE, OCCUPIED) and state != before]
+                      if before in (FREE, OCCUPIED) and state != before and slot["slot_id"] not in reference_only]
             live_state.record(self.database, self.identity, self.roi_hash, observed, self.detector.reference,
-                              self.reference_updated, slots, events)
+                              self.reference_updated, public, events)
             self.last_frame, self.client = clock, client
+            for slot in reference_only:
+                slots[slot]["reference_only"] = True
             return {"slots": slots, "observed": observed}
 
     def refresh_reference(self, states, rows, values, light, observed):

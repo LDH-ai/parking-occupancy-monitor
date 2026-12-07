@@ -150,3 +150,22 @@ def test_picker_mouse_to_source_mapping_and_save(monkeypatch, tmp_path):
     document = load_roi(output)
     assert document["slots"][0]["vertices"][0] == [102, 102]
     assert result["unsaved_changes"] is False
+
+
+def test_reference_only_flag_is_validated_and_hidden_from_public_view():
+    from parking_monitor import live_state
+    from parking_monitor.live_state import is_reference_only, public_roi
+    document = config()
+    before = live_state.roi_identity(document)
+    document["slots"].append({"slot_id": "R01", "zone": "기준", "reference_only": True,
+                              "vertices": [[30, 30], [50, 30], [50, 44], [30, 44]]})
+    validate_roi(document)
+    assert [slot["slot_id"] for slot in public_roi(document)["slots"]] == ["S01"]
+    assert live_state.roi_identity(config()) == before  # 기존 ROI의 설치 해시는 그대로
+    flagged = deepcopy(document)
+    flagged["slots"][1]["reference_only"] = False
+    # 표시 여부만 다르고 판정 영역은 같으므로, 패치 전 앱에서 만든 설치 설정도 그대로 맞는다.
+    assert live_state.roi_identity(flagged) == live_state.roi_identity(document)
+    flagged["slots"][1]["reference_only"] = "yes"
+    with pytest.raises(ValueError, match="reference_only"):
+        is_reference_only(flagged["slots"][1])

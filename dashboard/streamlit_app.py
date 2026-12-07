@@ -90,6 +90,7 @@ def refresh_dashboard(sidebar, roi, view, source, theme, selected):
         status = None
     if status and roi and status["roi_hash"] != live_state.roi_identity(roi):
         status = None
+    roi = live_state.public_roi(roi)  # 기준 전용 영역은 관람객 화면의 칸 수·점유율에 넣지 않는다.
     video_live = None
     if shared is not None:
         seen = shared.last_frame_at
@@ -140,7 +141,7 @@ def parking_journal():
             if roi is None:
                 st.iframe(source, height=480, alt="카메라 01의 VDO.Ninja 실시간 영상")
             else:
-                st.iframe(render_video_overlay(source, roi), height=480, alt="실시간 영상과 주차면 ROI")
+                st.iframe(render_video_overlay(source, live_state.public_roi(roi)), height=480, alt="실시간 영상과 주차면 ROI")
 
 
 if __name__ == "__main__":

@@ -25,6 +25,22 @@ def roi_identity(roi):
     return sha256(json.dumps(geometry, ensure_ascii=False).encode()).hexdigest()
 
 
+def is_reference_only(slot):
+    """주차면이 아니라 빈 바닥 기준으로만 쓰는 영역(예: 만차 대비 정자 앞 바닥). 판정 영역이 아니라 표시만 바꾸므로
+    roi_identity에는 넣지 않는다(패치 전 앱에서 만든 설치 설정도 그대로 맞는다)."""
+    flag = slot.get("reference_only", False)
+    if type(flag) is not bool:
+        raise ValueError("reference_only must be true or false")
+    return flag
+
+
+def public_roi(roi):
+    """관람객 화면용: 기준 전용 영역을 뺀 주차면만 남긴 사본."""
+    if roi is None:
+        return None
+    return {**roi, "slots": [slot for slot in roi["slots"] if not is_reference_only(slot)]}
+
+
 def connect(path):
     db = sqlite3.connect(path, timeout=5)
     db.execute("PRAGMA busy_timeout = 5000")

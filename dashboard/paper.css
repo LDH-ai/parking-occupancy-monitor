@@ -283,38 +283,60 @@
 .paper .order { color: var(--muted); font-size: .72rem; text-align: right; }
 .paper .slots { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .55rem; }
 .paper .slot {
-  --bg: transparent;
-  --fg: var(--ink);
-  --bd: var(--line);
+  /* 칸 색은 테마와 무관하게 고정: 점유=어두운 빗금 칸, 빈자리=밝은 민무늬 칸(12/7 도훈 결정) */
+  --occ-bg: #1b1915;
+  --occ-fg: #f7f4ec;
+  --occ-hatch: rgba(247, 244, 236, .14);
+  --free-bg: #f7f4ec;
+  --free-fg: #1b1915;
+  --bg: var(--free-bg);
+  --fg: var(--free-fg);
+  --bd: var(--free-bg);
+  --ring: 0 0 0 1px var(--line);
   min-height: 4.7rem;
   display: grid;
   align-content: end;
   padding: .55rem .18rem;
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   border-radius: .7rem;
   background: var(--bg);
+  box-shadow: var(--ring);
   color: var(--fg);
   text-align: center;
   text-decoration: none;
   font-size: .76rem;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
   /* 호버: 카드 지표처럼 살짝 떠오름(st-styled, streamlit-extras metric cards 참고), 스프링으로 되돌아옴 */
   transition: transform var(--dur-bouncy) var(--spring-bouncy), box-shadow .4s var(--ease-std), border-color .3s var(--ease-std);
 }
-.paper .slot.occupied { --bg: var(--ink); --fg: var(--paper); --bd: var(--ink); font-weight: 700; }
-.paper .slot.unknown {
-  --bd: var(--hold);
-  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--track) 4px 6px);
+.paper.theme-light .slot { --free-bg: #ffffff; --bd: var(--free-fg); --ring: none; }
+/* 점유: 어두운 바탕 + 대각 빗금 + 흰 둥근 테두리 + 흰 굵은 글자. 바깥 어두운 테두리로 밝은 바탕에서도 윤곽 유지 */
+.paper .slot.occupied, .paper.theme-light .slot.occupied {
+  --bg: var(--occ-bg);
+  --fg: var(--occ-fg);
+  --bd: var(--occ-fg);
+  --ring: 0 0 0 2px var(--occ-bg);
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, var(--occ-hatch) 5px 7px);
 }
-.paper .slot:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: var(--muted); }
+/* 보류: 빗금은 점유 전용이 되었으므로 점선 테두리 + 흐린 바탕으로 구분 */
+.paper .slot.unknown, .paper.theme-light .slot.unknown {
+  --bg: var(--track);
+  --fg: var(--muted);
+  --bd: var(--hold);
+  --ring: none;
+  border-style: dashed;
+}
+.paper .slot:hover { transform: translateY(-3px); box-shadow: var(--ring, 0 0 #0000), var(--shadow-lift); }
+.paper .slot.unknown:hover { box-shadow: var(--shadow-lift); }
 .paper .slot:active { transform: translateY(0) scale(.97); }
-.paper .slot:focus-visible, .paper .slot[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.paper .slot:focus-visible, .paper .slot[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
 /* 상태가 바뀐 칸: 이전 색에서 새 색으로 스며들고, 살짝 튀어 오른다 */
-.paper .slot.from-free { --from-bg: transparent; --from-fg: var(--ink); --from-bd: var(--line); }
-.paper .slot.from-occupied { --from-bg: var(--ink); --from-fg: var(--paper); --from-bd: var(--ink); }
-.paper .slot.from-unknown { --from-bg: var(--track); --from-fg: var(--ink); --from-bd: var(--hold); }
+.paper .slot.from-free { --from-bg: var(--free-bg); --from-fg: var(--free-fg); --from-bd: var(--free-bg); }
+.paper.theme-light .slot.from-free { --from-bd: var(--free-fg); }
+.paper .slot.from-occupied { --from-bg: var(--occ-bg); --from-fg: var(--occ-fg); --from-bd: var(--occ-fg); }
+.paper .slot.from-unknown { --from-bg: var(--track); --from-fg: var(--muted); --from-bd: var(--hold); }
 .paper .slot[class*=" from-"] {
   animation: slot-color .6s var(--ease-std) both, slot-pop var(--dur-bouncy) var(--spring-bouncy) both;
 }
